@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/course_sections.dart';
 import '../state/ask_controller.dart';
 import '../state/evaluation_controller.dart';
 import '../state/library_controller.dart';
 import 'ask_screen.dart';
+import 'course_sections/course_section_screen.dart';
+import 'course_sections/course_sections_drawer.dart';
 import 'evaluation_screen.dart';
 import 'library_screen.dart';
 import 'pipeline/dataflow_screen.dart';
 import 'settings_dialog.dart';
 
-/// App shell with top-level tabs: Ask, Corpus, Dataflow and Evaluation.
+/// App shell with top-level tabs and course documentation drawer.
 class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
@@ -30,6 +33,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  CourseSectionId? _selectedSection;
 
   static const _titles = <String>[
     'IR RAG Assistant',
@@ -46,7 +50,24 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _select(int index) {
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _selectedSection = null;
+    });
+    if (index == 1) widget.libraryController.load();
+    if (index == 3) widget.evaluationController.load();
+  }
+
+  void _selectSection(CourseSectionId id) {
+    Navigator.of(context).maybePop();
+    setState(() => _selectedSection = id);
+  }
+
+  void _openTabFromSection(int index) {
+    setState(() {
+      _index = index;
+      _selectedSection = null;
+    });
     if (index == 1) widget.libraryController.load();
     if (index == 3) widget.evaluationController.load();
   }
@@ -94,23 +115,49 @@ class _MainShellState extends State<MainShell> {
           const SizedBox(width: 4),
         ],
       ),
-      body: IndexedStack(
-        index: _index,
-        children: [
-          AskScreen(
-            controller: widget.askController,
-            libraryController: widget.libraryController,
-          ),
-          LibraryScreen(
-            controller: widget.libraryController,
-            onExampleQuestion: (question) {
-              setState(() => _index = 0);
-              widget.askController.prefill(question);
-            },
-          ),
-          const DataflowScreen(),
-          EvaluationScreen(controller: widget.evaluationController),
-        ],
+      drawer: CourseSectionsDrawer(
+        selectedIndex: _index,
+        selectedSectionId: _selectedSection,
+        onSelectTab: (i) {
+          Navigator.of(context).maybePop();
+          _select(i);
+        },
+        onSelectSection: _selectSection,
+      ),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: _selectedSection != null
+            ? KeyedSubtree(
+                key: ValueKey(_selectedSection),
+                child: CourseSectionScreen(
+                  sectionId: _selectedSection!,
+                  onOpenTab: _openTabFromSection,
+                ),
+              )
+            : KeyedSubtree(
+                key: ValueKey('tab-'),
+                child: IndexedStack(
+                  index: _index,
+                  children: [
+                    AskScreen(
+                      controller: widget.askController,
+                      libraryController: widget.libraryController,
+                    ),
+                    LibraryScreen(
+                      controller: widget.libraryController,
+                      onExampleQuestion: (question) {
+                        setState(() {
+                          _index = 0;
+                          _selectedSection = null;
+                        });
+                        widget.askController.prefill(question);
+                      },
+                    ),
+                    const DataflowScreen(),
+                    EvaluationScreen(controller: widget.evaluationController),
+                  ],
+                ),
+              ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

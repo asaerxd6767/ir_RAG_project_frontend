@@ -1,0 +1,67 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ir_rag_project/core/course_sections.dart';
+import 'package:ir_rag_project/ui/course_sections/course_section_screen.dart';
+import 'package:ir_rag_project/ui/course_sections/course_sections_drawer.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('drawer shows course sections and app shortcuts', (tester) async {
+    final scaffoldKey = GlobalKey<ScaffoldState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          key: scaffoldKey,
+          drawer: CourseSectionsDrawer(
+            selectedIndex: 0,
+            selectedSectionId: null,
+            onSelectTab: (_) {},
+            onSelectSection: (_) {},
+          ),
+          body: const SizedBox(),
+        ),
+      ),
+    );
+
+    scaffoldKey.currentState!.openDrawer();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Course Sections\nDocumentation'), findsOneWidget);
+    expect(find.text('RAG Chat / Query'), findsOneWidget);
+    expect(find.text('Document Dataflow'), findsOneWidget);
+    expect(find.text('Preprocessing'), findsOneWidget);
+    expect(find.text('Inverted Index & Boolean Retrieval'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('TF-IDF & Cosine Ranking'), 200);
+    expect(find.text('TF-IDF & Cosine Ranking'), findsOneWidget);
+  });
+
+  testWidgets('course section screen renders concept and app link', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    int? openedTab;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CourseSectionScreen(
+            sectionId: CourseSectionId.tfidf,
+            onOpenTab: (i) => openedTab = i,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('TF-IDF & Cosine Ranking'), findsOneWidget);
+    expect(find.text('Concept overview'), findsOneWidget);
+    expect(find.text('Key mechanics & data structures'), findsOneWidget);
+    expect(find.text('Connected app flow'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Open Evaluation'));
+    await tester.tap(find.text('Open Evaluation'));
+    await tester.pump();
+    expect(openedTab, 3);
+  });
+}

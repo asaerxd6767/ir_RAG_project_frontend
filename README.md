@@ -149,6 +149,8 @@ so both debug and release builds can reach a plain-HTTP backend.
 ## Features
 
 - Four top-level tabs: Ask, Corpus, Dataflow and Evaluation.
+- Course Lectures & Sections drawer: lecture-tagged documentation hub covering Data Acquisition/Crawling, Preprocessing, Stemming/Lemmatization, Inverted Index/Boolean Retrieval, TF-IDF/Cosine Ranking, and RAG Generation/Grounding.
+- Each course section includes concept overview, IR/RAG importance, key mechanics/data structures, concrete examples, and a direct link to the relevant app screen.
 - Responsive layout: adaptive panes on wide screens, stacked layouts on phones.
 - Question input with corpus-grounded example and recent-question shortcuts.
 - Animated live RAG query dialog showing query receipt, query terms/embedding, vector similarity search, context assembly, LLM synthesis, and answer-ready handoff.
