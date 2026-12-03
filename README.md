@@ -12,6 +12,13 @@ flutter pub get
 flutter run
 ```
 
+## Run the backend
+```bash
+cd ~/Coding/python/IR-RAG_Project/
+source ./.venv/bin/activate 
+python app.py serve --host 127.0.0.1 --port 8000
+```
+
 Start the backend first (see the backend `README.md`), then open the app. The
 default backend URL is `http://127.0.0.1:8000`; change it at any time with the
 settings icon in the app bar. The value is saved on the device.
@@ -141,12 +148,14 @@ so both debug and release builds can reach a plain-HTTP backend.
 
 ## Features
 
-- Three top-level tabs: Ask, Corpus and Evaluation.
-- Responsive layout: two panes on wide screens, stacked on phones.
-- Question input with example and recent-question shortcuts.
+- Four top-level tabs: Ask, Corpus, Dataflow and Evaluation.
+- Responsive layout: adaptive panes on wide screens, stacked layouts on phones.
+- Question input with corpus-grounded example and recent-question shortcuts.
+- Animated live RAG query dialog showing query receipt, query terms/embedding, vector similarity search, context assembly, LLM synthesis, and answer-ready handoff.
 - Loading, answer, refusal and error/offline states.
 - Source cards with title, section, relevance score, chunk id and a link opener.
 - URL ingestion with live job progress and document deletion.
+- Dataflow pipeline screen with interactive stage inspector and live before/after examples for chunking, tokenization, stop-word removal, stemming/lemmatization, and TF-IDF/vector storage.
 - Professional evaluation dashboard with useful retrieval/answer/health metrics.
 - Backend health badge with manual refresh.
 - Light/dark theme with a manual toggle.

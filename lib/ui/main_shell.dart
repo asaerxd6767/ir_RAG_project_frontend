@@ -6,9 +6,10 @@ import '../state/library_controller.dart';
 import 'ask_screen.dart';
 import 'evaluation_screen.dart';
 import 'library_screen.dart';
+import 'pipeline/dataflow_screen.dart';
 import 'settings_dialog.dart';
 
-/// App shell with the three top-level tabs: Ask, Corpus and Evaluation.
+/// App shell with top-level tabs: Ask, Corpus, Dataflow and Evaluation.
 class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
@@ -33,6 +34,7 @@ class _MainShellState extends State<MainShell> {
   static const _titles = <String>[
     'IR RAG Assistant',
     'Corpus library',
+    'Dataflow pipeline',
     'Evaluation',
   ];
 
@@ -46,7 +48,7 @@ class _MainShellState extends State<MainShell> {
   void _select(int index) {
     setState(() => _index = index);
     if (index == 1) widget.libraryController.load();
-    if (index == 2) widget.evaluationController.load();
+    if (index == 3) widget.evaluationController.load();
   }
 
   Future<void> _openSettings() async {
@@ -106,6 +108,7 @@ class _MainShellState extends State<MainShell> {
               widget.askController.prefill(question);
             },
           ),
+          const DataflowScreen(),
           EvaluationScreen(controller: widget.evaluationController),
         ],
       ),
@@ -122,6 +125,11 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.library_books_outlined),
             selectedIcon: Icon(Icons.library_books_rounded),
             label: 'Corpus',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.account_tree_outlined),
+            selectedIcon: Icon(Icons.account_tree_rounded),
+            label: 'Dataflow',
           ),
           NavigationDestination(
             icon: Icon(Icons.analytics_outlined),

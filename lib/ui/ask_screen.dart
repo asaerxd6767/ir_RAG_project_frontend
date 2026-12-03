@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/example_questions.dart';
 import '../state/ask_controller.dart';
 import '../state/library_controller.dart';
+import '../state/query_pipeline_controller.dart';
+import 'pipeline/query_pipeline_dialog.dart';
 import 'widgets/bottom_padding.dart';
 import 'widgets/health_badge.dart';
 import 'widgets/question_composer.dart';
@@ -25,6 +27,44 @@ class AskScreen extends StatefulWidget {
 }
 
 class _AskScreenState extends State<AskScreen> {
+  final QueryPipelineController _pipeline = QueryPipelineController();
+
+  @override
+  void dispose() {
+    _pipeline.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask(String question) async {
+    _pipeline.start();
+    final dialogFuture = showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) =>
+          QueryPipelineDialog(controller: _pipeline, question: question),
+    );
+
+    final askFuture = widget.controller.ask(question);
+    await askFuture;
+
+    if (!mounted) return;
+    final response = widget.controller.response;
+    if (widget.controller.state == AskState.success ||
+        widget.controller.state == AskState.refusal) {
+      _pipeline.markCompleted(
+        sourceCount: response?.sources.length ?? 0,
+        topScore: response?.sources.isNotEmpty == true
+            ? response!.sources.first.score
+            : null,
+      );
+    } else {
+      _pipeline.markFailed(
+        widget.controller.errorMessage ?? 'The request did not complete.',
+      );
+    }
+    await dialogFuture;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -48,7 +88,7 @@ class _AskScreenState extends State<AskScreen> {
                 _HealthRow(controller: controller),
                 const SizedBox(height: 18),
                 QuestionComposer(
-                  onSubmit: controller.ask,
+                  onSubmit: _ask,
                   isLoading: controller.isLoading,
                   recentQuestions: controller.recentQuestions,
                   suggestions: suggestions,
@@ -60,7 +100,7 @@ class _AskScreenState extends State<AskScreen> {
             );
             final results = ResultPanel(
               controller: controller,
-              onSuggestionTap: controller.ask,
+              onSuggestionTap: _ask,
               onRetry: controller.refreshHealth,
             );
 
