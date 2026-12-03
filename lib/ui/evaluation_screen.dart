@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/models/library_models.dart';
 import '../state/evaluation_controller.dart';
 import 'widgets/bottom_padding.dart';
+import 'widgets/ranking_insight_card.dart';
 
 /// Dashboard tab: corpus overview, retrieval quality and answer telemetry.
 class EvaluationScreen extends StatelessWidget {
@@ -203,6 +204,11 @@ class _Dashboard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              RankingInsightCard(
+                title: 'your corpus',
+                chunkCount: corpus.chunks,
               ),
             ],
           ],

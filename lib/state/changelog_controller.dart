@@ -4,6 +4,9 @@ import 'package:pub_semver/pub_semver.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const Map<String, List<String>> _changelog = <String, List<String>>{
+  '1.3.4': <String>[
+    'After adding a document, the ready dialog now explains how Section 6&7 TF-IDF and cosine ranking make it searchable.',
+  ],
   '1.3.3': <String>[
     'Example questions now come from the indexed documents, with Python-specific suggestions and new examples after adding a URL.',
   ],

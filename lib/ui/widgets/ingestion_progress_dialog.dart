@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/example_questions.dart';
 import '../../data/models/library_models.dart';
 import '../../state/library_controller.dart';
+import 'ranking_insight_card.dart';
 
 /// A visual walkthrough of the real backend ingestion pipeline.
 ///
@@ -194,6 +195,9 @@ class _IngestionProgressDialogState extends State<IngestionProgressDialog>
                           _ReadyPanel(
                             animation: _success,
                             title: job != null ? _readyTitle(job) : 'Document',
+                            chunkCount: job == null
+                                ? 0
+                                : (_readyDocument(job)?.chunkCount ?? 0),
                             examples: examples,
                             onExampleSelected: _useExample,
                           )
@@ -472,12 +476,14 @@ class _ReadyPanel extends StatelessWidget {
   const _ReadyPanel({
     required this.animation,
     required this.title,
+    required this.chunkCount,
     required this.examples,
     required this.onExampleSelected,
   });
 
   final Animation<double> animation;
   final String title;
+  final int chunkCount;
   final List<String> examples;
   final void Function(String question) onExampleSelected;
 
@@ -511,6 +517,8 @@ class _ReadyPanel extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: scheme.onSurfaceVariant, height: 1.5),
             ),
+            const SizedBox(height: 14),
+            RankingInsightCard(title: title, chunkCount: chunkCount),
             const SizedBox(height: 14),
             Text(
               'Try asking',

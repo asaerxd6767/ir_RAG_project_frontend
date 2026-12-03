@@ -118,11 +118,33 @@ void main() {
     );
     expect(find.text('Try asking'), findsOneWidget);
     expect(find.text('What is Example Tutorial?'), findsOneWidget);
+    expect(find.text('How ranking works'), findsOneWidget);
+    expect(find.text('Section 6&7 · TF-IDF + Cosine'), findsOneWidget);
     expect(find.text('Crawling'), findsNothing);
     expect(find.text('Done'), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNotNull,
+    );
+
+    await tester.tap(find.text('How ranking works'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(
+      find.text('How “Example Tutorial” becomes answerable'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('3 searchable chunks'), findsOneWidget);
+    expect(
+      find.text('TF-IDF + Cosine'),
+      findsNothing,
+    ); // in subtitle, not standalone
+    expect(find.text('Chunked'), findsOneWidget);
+    expect(find.text('Weighted'), findsOneWidget);
+    expect(find.text('Ranked'), findsOneWidget);
+    expect(
+      find.text('score = cosine(query_tfidf, chunk_tfidf)'),
+      findsOneWidget,
     );
   });
 
