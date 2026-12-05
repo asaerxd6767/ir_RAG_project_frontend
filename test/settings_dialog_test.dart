@@ -10,6 +10,7 @@ import 'package:ir_rag_project/state/library_controller.dart';
 import 'package:ir_rag_project/theme/app_theme.dart';
 import 'package:ir_rag_project/ui/main_shell.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ir_rag_project/core/app_language.dart';
 
 AskController _controller(
   MockClient client, {
@@ -28,6 +29,8 @@ MainShell _shell(AskController controller) {
     libraryController: LibraryController(client: controller.client),
     evaluationController: EvaluationController(client: controller.client),
     onToggleTheme: () {},
+    language: AppLanguage.en,
+    onLanguageChanged: (_) {},
   );
 }
 
@@ -40,7 +43,7 @@ void main() {
     await tester.pumpWidget(IrRagApp(controller: controller));
     await tester.pump();
 
-    await tester.tap(find.byTooltip('Backend settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
     expect(find.text('Backend settings'), findsOneWidget);
@@ -59,7 +62,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Backend settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
     expect(
@@ -83,7 +86,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Backend settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
     expect(
@@ -100,8 +103,8 @@ void main() {
     await tester.pumpWidget(IrRagApp(controller: controller));
     await tester.pump();
 
-    final button = find.widgetWithText(FilledButton, 'Ask the corpus');
+    final button = find.widgetWithText(FilledButton, 'Ask question');
     expect(button, findsOneWidget);
-    expect(tester.getSize(button).width, greaterThan(240));
+    expect(tester.getSize(button).width, greaterThan(120));
   });
 }

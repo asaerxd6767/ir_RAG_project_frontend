@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/models/ask_response.dart';
 import '../../state/ask_controller.dart';
+import '../../theme/app_theme.dart';
 import 'answer_card.dart';
 import 'refusal_card.dart';
 import 'sources_section.dart';
@@ -21,10 +22,10 @@ class ResultPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      switchInCurve: Curves.easeOut,
+      duration: AppMotion.medium,
+      switchInCurve: AppMotion.ease,
       child: switch (controller.state) {
-        AskState.loading => const _LoadingView(key: ValueKey('loading')),
+        AskState.loading => const _PendingView(key: ValueKey('loading')),
         AskState.success => _SuccessView(
           key: const ValueKey('success'),
           response: controller.response!,
@@ -38,76 +39,60 @@ class ResultPanel extends StatelessWidget {
           message: controller.errorMessage ?? 'Something went wrong.',
           onRetry: onRetry,
         ),
-        AskState.idle || _ => const _EmptyView(key: ValueKey('idle')),
+        AskState.idle => const _IdleView(key: ValueKey('idle')),
       },
     );
   }
 }
 
-class _EmptyView extends StatelessWidget {
-  const _EmptyView({super.key});
-
+class _SuccessView extends StatelessWidget {
+  const _SuccessView({super.key, required this.response});
+  final AskResponse response;
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 320),
-      width: double.infinity,
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
-        color: scheme.surface.withValues(alpha: 0.6),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.psychology_alt_outlined,
-            size: 52,
-            color: scheme.primary.withValues(alpha: 0.65),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            'Answers grounded in your corpus',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: Text(
-              'Ask a question to retrieve the most relevant course material and generate an answer with traceable sources.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant, height: 1.6),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AnswerCard(response: response),
+      const SizedBox(height: 14),
+      SourcesSection(sources: response.sources),
+    ],
+  );
 }
 
-class _LoadingView extends StatelessWidget {
-  const _LoadingView({super.key});
-
+class _IdleView extends StatelessWidget {
+  const _IdleView({super.key});
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 56, horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 44),
         child: Column(
           children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.manage_search_rounded,
+                size: 34,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(height: 18),
             Text(
-              'Retrieving chunks and generating an answer…\n'
-              'The local model runs on CPU, so this can take about a minute.',
+              'Ready for a grounded question',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Ask something covered by your indexed corpus. I will answer from retrieved evidence and show the sources behind it.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant, height: 1.6),
             ),
           ],
         ),
@@ -116,34 +101,55 @@ class _LoadingView extends StatelessWidget {
   }
 }
 
-class _SuccessView extends StatelessWidget {
-  const _SuccessView({super.key, required this.response});
-
-  final AskResponse response;
-
+class _PendingView extends StatelessWidget {
+  const _PendingView({super.key});
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AnswerCard(response: response),
-        const SizedBox(height: 22),
-        SourcesSection(sources: response.sources),
-      ],
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          children: [
+            const SizedBox(height: 8),
+            SizedBox(
+              width: 52,
+              height: 52,
+              child: CircularProgressIndicator(
+                strokeWidth: 4,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Tracing the RAG pipeline…',
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'The live query dialog shows retrieval, context assembly, and grounded generation.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
     );
   }
 }
 
 class _ErrorView extends StatelessWidget {
   const _ErrorView({super.key, required this.message, required this.onRetry});
-
   final String message;
   final VoidCallback onRetry;
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Card(
+      color: scheme.errorContainer.withValues(alpha: 0.25),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -151,28 +157,28 @@ class _ErrorView extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.cloud_off_rounded, color: scheme.error, size: 26),
+                Icon(Icons.error_outline_rounded, color: scheme.error),
                 const SizedBox(width: 10),
                 Text(
-                  'Could not get an answer',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  'Could not reach the backend',
+                  style: TextStyle(
                     color: scheme.error,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Text(
               message,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(height: 1.6),
+              style: TextStyle(color: scheme.onErrorContainer, height: 1.5),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Check backend again'),
+              label: const Text('Retry connection'),
             ),
           ],
         ),

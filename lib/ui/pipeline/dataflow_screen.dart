@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/pipeline_models.dart';
+import '../../theme/app_theme.dart';
 import '../widgets/bottom_padding.dart';
 
 class DataflowScreen extends StatefulWidget {
@@ -21,33 +22,32 @@ class _DataflowScreenState extends State<DataflowScreen> {
     _StageInfo(
       step: PipelineStep(
         id: 'source',
-        title: 'Document source',
-        subtitle: 'Raw page/document text',
+        title: 'Document Source',
+        subtitle: 'Raw corpus input',
         icon: Icons.description_outlined,
-        detail: 'The crawler or upload provides raw content.',
+        detail: 'Raw documents are collected from URLs/files and extracted as text.',
       ),
       inputLabel: 'Source',
       outputLabel: 'Extracted text',
-      input:
-          'URL: https://docs.python.org/3/tutorial/\nContent-Type: text/html',
+      input: 'URL: https://docs.python.org/3/tutorial/\nContent-Type: text/html\nStatus: 200 OK',
       output: _sample,
       counts: ['1 document', '153 chars'],
+      color: const Color(0xFF1A73B8),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'chunk',
         title: 'Chunking',
-        subtitle: 'Split into searchable units',
+        subtitle: 'Split into retrieval units',
         icon: Icons.view_module_outlined,
-        detail: 'Large documents are split into overlapping/section chunks.',
+        detail: 'Large documents are split into overlapping or section-aware chunks for precise retrieval.',
       ),
       inputLabel: 'Full text',
       outputLabel: 'Chunks',
       input: _sample,
-      output:
-          '[chunk c001] Python is an easy to learn, powerful programming language.\n\n'
-          '[chunk c002] It has efficient high-level data structures and a simple but effective approach to object-oriented programming!',
+      output: '[c001] Python is an easy to learn, powerful programming language.\n\n[c002] It has efficient high-level data structures and a simple but effective approach to object-oriented programming!',
       counts: ['2 chunks', '~20 words/chunk'],
+      color: const Color(0xFF00897B),
     ),
     _StageInfo(
       step: PipelineStep(
@@ -55,22 +55,24 @@ class _DataflowScreenState extends State<DataflowScreen> {
         title: 'Tokenization',
         subtitle: 'Break text into tokens',
         icon: Icons.text_fields_rounded,
-        detail: 'Punctuation and boundaries are handled to produce tokens.',
+        detail: 'Text is normalized and split into tokens while handling punctuation and case.',
       ),
       inputLabel: 'Chunk text',
       outputLabel: 'Tokens',
       input: 'Python is an easy to learn, powerful programming language.',
       output:
           '[python, is, an, easy, to, learn, powerful, programming, language]',
-      counts: ['9 tokens', 'lowercase-ready'],
+      counts: ['9 tokens', 'normalized'],
+      color: const Color(0xFF5C6BC0),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'stopwords',
-        title: 'Stop-word removal',
+        title: 'Stop-Word Removal',
         subtitle: 'Drop low-information words',
         icon: Icons.filter_alt_outlined,
-        detail: 'Common words like “is”, “an”, “to” are removed.',
+        detail:
+            'Common function words with little retrieval value are removed.',
       ),
       inputLabel: 'Tokens',
       outputLabel: 'Filtered tokens',
@@ -78,38 +80,37 @@ class _DataflowScreenState extends State<DataflowScreen> {
           '[python, is, an, easy, to, learn, powerful, programming, language]',
       output: '[python, easy, learn, powerful, programming, language]',
       counts: ['6 tokens', '-3 stop words'],
+      color: const Color(0xFFEF6C00),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'stem',
-        title: 'Stemming / lemmatization',
+        title: 'Stemming / Lemmatization',
         subtitle: 'Normalize word forms',
-        icon: Icons.account_tree_outlined,
-        detail: 'Related forms map to a common root/stem for matching.',
+        icon: Icons.auto_fix_high_rounded,
+        detail: 'Word variants are reduced to a shared form so queries match related document terms.',
       ),
       inputLabel: 'Filtered tokens',
-      outputLabel: 'Stemmed terms',
+      outputLabel: 'Normalized terms',
       input: '[python, easy, learn, powerful, programming, language]',
       output: '[python, easi, learn, power, program, languag]',
-      counts: ['6 stems', 'same meaning group'],
+      counts: ['6 stems', 'form-normalized'],
+      color: const Color(0xFF8E24AA),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'vector',
-        title: 'Embeddings & vector store',
-        subtitle: 'Create searchable representation',
+        title: 'Embeddings & Vector Store',
+        subtitle: 'Index for similarity search',
         icon: Icons.storage_rounded,
-        detail: 'Terms are weighted (TF-IDF) and stored in the index for retrieval.',
+        detail: 'Terms are weighted as TF-IDF vectors and stored in the index for fast cosine-similarity retrieval.',
       ),
-      inputLabel: 'Stemmed terms',
-      outputLabel: 'Index/vector summary',
+      inputLabel: 'Normalized terms',
+      outputLabel: 'Indexed vector',
       input: '[python, easi, learn, power, program, languag]',
-      output:
-          'chunk_id: c001\n'
-          'tfidf: {python:0.42, learn:0.31, program:0.38, ...}\n'
-          'norm: 1.00\n'
-          'stored in: data/index/index.json',
+      output: 'chunk_id: c001\nvector: {python:0.42, learn:0.31, program:0.38, ...}\nnorm: 1.00\nindex: data/index/index.json\nstatus: searchable',
       counts: ['TF-IDF vector', 'searchable'],
+      color: const Color(0xFF039BE5),
     ),
   ];
 
@@ -118,64 +119,35 @@ class _DataflowScreenState extends State<DataflowScreen> {
     final scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 980;
+        final wide = constraints.maxWidth >= 1040;
         final selected = _stages[_selected];
-        final detail = _StageDetail(stage: selected);
-
         return SingleChildScrollView(
           padding: EdgeInsets.symmetric(
             horizontal: wide ? 24 : 16,
           ).copyWith(top: 16, bottom: BottomPadding.of(context, minimum: 96)),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1200),
+              constraints: const BoxConstraints(maxWidth: 1280),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.schema_rounded,
-                        color: scheme.primary,
-                        size: 28,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Document-to-vector dataflow',
-                              style: Theme.of(context).textTheme.headlineSmall
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.4,
-                                  ),
-                            ),
-                            Text(
-                              'Inspect how raw documents become searchable knowledge before retrieval.',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: scheme.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                  _header(context, scheme),
+                  const SizedBox(height: 18),
+                  _pipelineStrip(context, scheme),
                   const SizedBox(height: 18),
                   if (wide)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(width: 320, child: _stageList(scheme)),
+                        SizedBox(width: 340, child: _stageList(scheme)),
                         const SizedBox(width: 16),
-                        Expanded(child: detail),
+                        Expanded(child: _StageDetail(stage: selected)),
                       ],
                     )
                   else ...[
                     _stageList(scheme),
-                    const SizedBox(height: 16),
-                    detail,
+                    const SizedBox(height: 14),
+                    _StageDetail(stage: selected),
                   ],
                 ],
               ),
@@ -183,6 +155,137 @@ class _DataflowScreenState extends State<DataflowScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _header(BuildContext context, ColorScheme scheme) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          colors: [
+            scheme.primary.withValues(alpha: 0.14),
+            scheme.secondary.withValues(alpha: 0.08),
+            scheme.surfaceContainerLow,
+          ],
+        ),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.hub_rounded, color: scheme.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Document-to-Vector Dataflow',
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Interactive view of how raw documents become searchable retrieval evidence.',
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pipelineStrip(BuildContext context, ColorScheme scheme) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < _stages.length; i++) ...[
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => setState(() => _selected = i),
+                  child: AnimatedContainer(
+                    duration: AppMotion.fast,
+                    curve: AppMotion.ease,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: i == _selected
+                          ? _stages[i].color.withValues(alpha: 0.12)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: i == _selected
+                            ? _stages[i].color.withValues(alpha: 0.3)
+                            : Colors.transparent,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _stages[i].step.icon,
+                          size: 16,
+                          color: i == _selected
+                              ? _stages[i].color
+                              : scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _stages[i].step.title,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: i == _selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: i == _selected
+                                ? scheme.onSurface
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (i < _stages.length - 1)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 16,
+                      color: scheme.outlineVariant,
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -214,14 +317,15 @@ class _StageInfo {
     required this.input,
     required this.output,
     required this.counts,
+    required this.color,
   });
-
   final PipelineStep step;
   final String inputLabel;
   final String outputLabel;
   final String input;
   final String output;
   final List<String> counts;
+  final Color color;
 }
 
 class _StageListTile extends StatelessWidget {
@@ -231,7 +335,6 @@ class _StageListTile extends StatelessWidget {
     required this.isLast,
     required this.onTap,
   });
-
   final _StageInfo stage;
   final bool selected;
   final bool isLast;
@@ -240,40 +343,45 @@ class _StageListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = selected ? scheme.primary : scheme.onSurfaceVariant;
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? stage.color.withValues(alpha: 0.08)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Column(
               children: [
-                Container(
-                  width: 32,
-                  height: 32,
+                AnimatedContainer(
+                  duration: AppMotion.fast,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
                     color: selected
-                        ? scheme.primary
+                        ? stage.color
                         : scheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(11),
                   ),
                   child: Icon(
                     stage.step.icon,
                     size: 17,
-                    color: selected
-                        ? scheme.onPrimary
-                        : scheme.onSurfaceVariant,
+                    color: selected ? Colors.white : scheme.onSurfaceVariant,
                   ),
                 ),
                 if (!isLast)
                   Container(
                     width: 2,
-                    height: 22,
+                    height: 20,
                     margin: const EdgeInsets.symmetric(vertical: 4),
-                    color: scheme.outlineVariant.withValues(alpha: 0.45),
+                    color: scheme.outlineVariant.withValues(alpha: 0.4),
                   ),
               ],
             ),
@@ -290,7 +398,9 @@ class _StageListTile extends StatelessWidget {
                         fontWeight: selected
                             ? FontWeight.w700
                             : FontWeight.w500,
-                        color: selected ? scheme.onSurface : color,
+                        color: selected
+                            ? scheme.onSurface
+                            : scheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
@@ -313,7 +423,6 @@ class _StageListTile extends StatelessWidget {
 
 class _StageDetail extends StatelessWidget {
   const _StageDetail({required this.stage});
-
   final _StageInfo stage;
 
   @override
@@ -321,19 +430,19 @@ class _StageDetail extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    color: stage.color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(stage.step.icon, color: scheme.primary),
+                  child: Icon(stage.step.icon, color: stage.color),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -355,31 +464,38 @@ class _StageDetail extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final count in stage.counts)
+                for (final c in stage.counts)
                   Chip(
-                    label: Text(count, style: const TextStyle(fontSize: 11.5)),
+                    label: Text(
+                      c,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     visualDensity: VisualDensity.compact,
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             LayoutBuilder(
               builder: (context, constraints) {
                 final wide = constraints.maxWidth >= 700;
-                final before = _TextPanel(
+                final before = _Panel(
                   label: stage.inputLabel,
                   text: stage.input,
-                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
                 );
-                final after = _TextPanel(
+                final after = _Panel(
                   label: stage.outputLabel,
                   text: stage.output,
-                  color: scheme.primary.withValues(alpha: 0.06),
+                  color: stage.color.withValues(alpha: 0.06),
+                  accent: stage.color,
                 );
                 if (wide) {
                   return Row(
@@ -388,12 +504,12 @@ class _StageDetail extends StatelessWidget {
                       Expanded(child: before),
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 40,
+                          horizontal: 12,
+                          vertical: 48,
                         ),
                         child: Icon(
                           Icons.arrow_forward_rounded,
-                          color: scheme.primary,
+                          color: stage.color,
                         ),
                       ),
                       Expanded(child: after),
@@ -404,10 +520,10 @@ class _StageDetail extends StatelessWidget {
                   children: [
                     before,
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Icon(
                         Icons.arrow_downward_rounded,
-                        color: scheme.primary,
+                        color: stage.color,
                       ),
                     ),
                     after,
@@ -422,25 +538,26 @@ class _StageDetail extends StatelessWidget {
   }
 }
 
-class _TextPanel extends StatelessWidget {
-  const _TextPanel({
+class _Panel extends StatelessWidget {
+  const _Panel({
     required this.label,
     required this.text,
     required this.color,
+    this.accent,
   });
-
   final String label;
   final String text;
   final Color color;
-
+  final Color? accent;
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final a = accent ?? scheme.primary;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: scheme.outlineVariant.withValues(alpha: 0.35),
         ),
@@ -448,20 +565,30 @@ class _TextPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label.toUpperCase(),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: scheme.primary,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.8,
-            ),
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: a, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label.toUpperCase(),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: a,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           SelectableText(
             text,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontFamily: 'monospace',
-              height: 1.5,
+              height: 1.6,
               color: scheme.onSurface,
             ),
           ),

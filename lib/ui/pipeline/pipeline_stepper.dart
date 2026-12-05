@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/pipeline_models.dart';
+import '../../theme/app_theme.dart';
 
 class PipelineStepper extends StatelessWidget {
   const PipelineStepper({
@@ -57,108 +58,118 @@ class _StepTile extends StatelessWidget {
     final active = state == PipelineStepState.active;
     final done = state == PipelineStepState.completed;
     final color = done
-        ? scheme.primary
-        : active
         ? scheme.secondary
+        : active
+        ? scheme.primary
         : scheme.outlineVariant;
-    final labelColor = done || active
-        ? scheme.onSurface
-        : scheme.onSurfaceVariant;
+    final bg = done
+        ? scheme.secondary.withValues(alpha: 0.14)
+        : active
+        ? scheme.primary.withValues(alpha: 0.12)
+        : scheme.surfaceContainerHighest.withValues(alpha: 0.35);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 36,
-          child: Column(
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: done
-                      ? color
-                      : active
-                      ? color.withValues(alpha: 0.14)
-                      : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                  border: Border.all(color: color, width: active ? 2 : 1.5),
-                ),
-                child: Icon(
-                  done ? Icons.check_rounded : step.icon,
-                  size: 16,
-                  color: done ? scheme.onPrimary : color,
-                ),
-              ),
-              if (!isLast)
-                Container(
-                  width: 2,
-                  height: compact ? 24 : 32,
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  color: done
-                      ? color.withValues(alpha: 0.55)
-                      : scheme.outlineVariant.withValues(alpha: 0.4),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(top: 4, bottom: isLast ? 0 : 12),
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 42,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        step.title,
-                        style: TextStyle(
-                          fontWeight: active || done
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          fontSize: 13.5,
-                          color: labelColor,
-                        ),
-                      ),
+                AnimatedContainer(
+                  duration: AppMotion.medium,
+                  curve: AppMotion.ease,
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: color.withValues(alpha: done || active ? 1 : 0.6),
+                      width: active ? 1.8 : 1,
                     ),
-                    if (step.metric != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          step.metric!,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            color: color,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  active ? (step.detail ?? step.subtitle) : step.subtitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 11.5,
-                    height: 1.4,
+                  ),
+                  child: Icon(
+                    done ? Icons.check_rounded : step.icon,
+                    size: 17,
+                    color: done || active ? color : scheme.onSurfaceVariant,
                   ),
                 ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      decoration: BoxDecoration(
+                        color: done
+                            ? scheme.secondary.withValues(alpha: 0.4)
+                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(top: 4, bottom: isLast ? 0 : 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          step.title,
+                          style: TextStyle(
+                            fontWeight: active || done
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            fontSize: 13.5,
+                            color: done || active
+                                ? scheme.onSurface
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      if (step.metric != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            step.metric!,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: color,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    active ? (step.detail ?? step.subtitle) : step.subtitle,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 11.5,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

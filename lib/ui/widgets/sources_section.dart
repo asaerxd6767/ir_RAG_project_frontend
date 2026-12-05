@@ -1,18 +1,16 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/ask_response.dart';
 
 class SourcesSection extends StatelessWidget {
   const SourcesSection({super.key, required this.sources});
-
   final List<RagSource> sources;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -23,7 +21,7 @@ class SourcesSection extends StatelessWidget {
             Text(
               'Sources',
               style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(width: 8),
             Container(
@@ -33,58 +31,35 @@ class SourcesSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                '${sources.length}',
+                '',
                 style: TextStyle(
                   color: scheme.primary,
-                  fontWeight: FontWeight.w700,
                   fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final cardWidth = constraints.maxWidth < 560
-                ? constraints.maxWidth
-                : (constraints.maxWidth - 12) / 2;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (final source in sources)
-                  SizedBox(
-                    width: cardWidth,
-                    child: SourceCard(source: source),
-                  ),
-              ],
-            );
-          },
-        ),
+        for (var i = 0; i < sources.length; i++) ...[
+          _SourceCard(source: sources[i], index: i + 1),
+          if (i < sources.length - 1) const SizedBox(height: 10),
+        ],
       ],
     );
   }
 }
 
-class SourceCard extends StatelessWidget {
-  const SourceCard({super.key, required this.source});
-
+class _SourceCard extends StatelessWidget {
+  const _SourceCard({required this.source, required this.index});
   final RagSource source;
-
-  Future<void> _open() async {
-    final uri = Uri.tryParse(source.url);
-    if (uri == null || !uri.hasScheme) return;
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
+  final int index;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final score = (source.score * 100).clamp(0, 100).round();
-
+    final score = (source.score.clamp(0.0, 1.0) * 100).round();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -94,96 +69,153 @@ class SourceCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.article_outlined, size: 18, color: scheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    source.displayTitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '',
+                      style: TextStyle(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        source.displayTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        source.host,
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
-                  decoration: BoxDecoration(
-                    color: scheme.secondary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '$score%',
-                    style: TextStyle(
-                      color: scheme.secondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                ),
+                const SizedBox(width: 8),
+                _Score(score: score),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (source.section.isNotEmpty)
+                  _meta(context, Icons.segment_rounded, source.section),
+                _meta(
+                  context,
+                  Icons.tag_rounded,
+                  source.chunkId.isEmpty ? 'chunk' : source.chunkId,
                 ),
               ],
             ),
-            if (source.section.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                source.section,
-                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
-              ),
-            ],
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    source.host,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: scheme.primary,
-                      fontSize: 12,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
+                TextButton.icon(
+                  onPressed: () => _open(context, source.url),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: const Text('Open source'),
                 ),
-                if (source.url.isNotEmpty)
-                  IconButton(
-                    tooltip: 'Open source',
-                    icon: const Icon(Icons.open_in_new_rounded, size: 17),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: _open,
-                  ),
-                IconButton(
-                  tooltip: 'Copy link',
-                  icon: const Icon(Icons.link_rounded, size: 17),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: source.url));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Source link copied'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
+                TextButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: source.url));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Source URL copied')),
+                      );
+                    }
                   },
+                  icon: const Icon(Icons.link_rounded, size: 16),
+                  label: const Text('Copy link'),
                 ),
               ],
             ),
-            if (source.chunkId.isNotEmpty)
-              Text(
-                'chunk: ${source.chunkId}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  fontSize: 11,
-                ),
-              ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _meta(BuildContext context, IconData icon, String label) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _open(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open source link')),
+        );
+      }
+    }
+  }
+}
+
+class _Score extends StatelessWidget {
+  const _Score({required this.score});
+  final int score;
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = score >= 70
+        ? scheme.primary
+        : score >= 40
+        ? scheme.tertiary
+        : scheme.outline;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        '% match',
+        style: TextStyle(
+          color: color,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );

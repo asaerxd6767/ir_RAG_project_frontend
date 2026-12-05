@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/api_config.dart';
+import '../core/app_language.dart';
 import '../state/ask_controller.dart';
 
 class SettingsDialog extends StatefulWidget {
@@ -106,7 +107,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'Backend settings',
+                        AppStrings.backendSettings(context),
                         style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
@@ -114,7 +115,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Point the app at your Python RAG server. The URL is saved on this device.',
+                    AppStrings.backendSettingsBody(context),
                     style: Theme.of(context).textTheme.bodyMedium
                         ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
@@ -122,10 +123,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   TextFormField(
                     controller: _urlController,
                     keyboardType: TextInputType.url,
-                    decoration: const InputDecoration(
-                      labelText: 'Backend base URL',
+                    decoration: InputDecoration(
+                      labelText: AppStrings.backendBaseUrl(context),
                       hintText: 'http://127.0.0.1:8000',
-                      prefixIcon: Icon(Icons.link_rounded),
+                      prefixIcon: const Icon(Icons.link_rounded),
                     ),
                     validator: (value) {
                       try {
@@ -190,7 +191,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                         onPressed: _saving
                             ? null
                             : () => Navigator.of(context).pop(),
-                        child: const Text('Cancel'),
+                        child: Text(AppStrings.cancel(context)),
                       ),
                       const SizedBox(width: 8),
                       FilledButton.icon(
@@ -205,7 +206,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                                 ),
                               )
                             : const Icon(Icons.check_rounded, size: 18),
-                        label: const Text('Save & test'),
+                        label: Text(AppStrings.saveAndTest(context)),
                       ),
                     ],
                   ),

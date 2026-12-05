@@ -27,7 +27,9 @@ class ApiConfig {
 
     final uri = Uri.tryParse(value);
     if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
-      throw const FormatException('Enter a full URL, e.g. http://127.0.0.1:8000');
+      throw const FormatException(
+        'Enter a full URL, e.g. http://127.0.0.1:8000',
+      );
     }
     if (uri.scheme != 'http' && uri.scheme != 'https') {
       throw const FormatException('Only http and https URLs are supported.');
@@ -36,7 +38,9 @@ class ApiConfig {
       throw const FormatException('Use only the base URL (no path or query).');
     }
 
-    return ApiConfig._('${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}');
+    return ApiConfig._(
+      '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}',
+    );
   }
 
   Uri endpoint(String path) {

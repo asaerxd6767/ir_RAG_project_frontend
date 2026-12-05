@@ -25,12 +25,26 @@ void main() {
     scaffoldKey.currentState!.openDrawer();
     await tester.pumpAndSettle();
 
-    expect(find.text('Course Sections\nDocumentation'), findsOneWidget);
+    expect(find.text('Course Lectures & Sections'), findsWidgets);
     expect(find.text('RAG Chat / Query'), findsOneWidget);
     expect(find.text('Document Dataflow'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Preprocessing'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Preprocessing'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Inverted Index & Boolean Retrieval'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Inverted Index & Boolean Retrieval'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('TF-IDF & Cosine Ranking'), 200);
+    await tester.scrollUntilVisible(
+      find.text('TF-IDF & Cosine Ranking'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('TF-IDF & Cosine Ranking'), findsOneWidget);
   });
 

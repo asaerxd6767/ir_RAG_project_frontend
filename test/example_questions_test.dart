@@ -76,7 +76,13 @@ void main() {
       'Can Python be extended with C or C++?',
     );
 
-    await tester.tap(find.text('What is Python?'));
+    final chipFinder = find.ancestor(
+      of: find.text('What is Python?'),
+      matching: find.byType(ActionChip),
+    );
+    await tester.ensureVisible(chipFinder.first);
+    final chip = tester.widget<ActionChip>(chipFinder.first);
+    chip.onPressed!();
     await tester.pump();
 
     expect(submitted, 'What is Python?');

@@ -17,11 +17,20 @@ class HealthBadge extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final checking = controller.isCheckingHealth;
     final online = controller.isBackendHealthy;
-    final label = checking ? 'Checking…' : online ? 'Backend online' : 'Backend offline';
-    final color = checking ? scheme.outline : online ? scheme.primary : scheme.error;
+    final label = checking
+        ? 'Checking…'
+        : online
+        ? 'Backend online'
+        : 'Backend offline';
+    final color = checking
+        ? scheme.outline
+        : online
+        ? scheme.primary
+        : scheme.error;
 
     return Tooltip(
-      message: controller.healthError ?? 'Tap to re-check the backend connection',
+      message:
+          controller.healthError ?? 'Tap to re-check the backend connection',
       child: InkWell(
         onTap: onRefresh,
         borderRadius: BorderRadius.circular(999),
@@ -40,18 +49,28 @@ class HealthBadge extends StatelessWidget {
                 SizedBox(
                   width: 11,
                   height: 11,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: color),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: color,
+                  ),
                 )
               else
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
                 ),
               const SizedBox(width: 8),
               Text(
                 label,
-                style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(width: 4),
               Icon(Icons.refresh_rounded, size: 15, color: color),

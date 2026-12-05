@@ -55,7 +55,10 @@ void main() {
     test('reports ok only for status ok', () {
       expect(HealthStatus.fromJson({'status': 'ok'}).isOk, isTrue);
       expect(HealthStatus.fromJson({'status': 'degraded'}).isOk, isFalse);
-      expect(HealthStatus.fromJson({'status': 'error', 'detail': 'no model'}).detail, 'no model');
+      expect(
+        HealthStatus.fromJson({'status': 'error', 'detail': 'no model'}).detail,
+        'no model',
+      );
     });
   });
 }

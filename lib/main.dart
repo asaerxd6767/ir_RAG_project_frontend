@@ -1,6 +1,11 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api_config.dart';
+import 'core/app_language.dart';
 import 'data/services/rag_api_client.dart';
 import 'state/ask_controller.dart';
 import 'theme/app_theme.dart';
@@ -36,7 +41,10 @@ class IrRagApp extends StatefulWidget {
 }
 
 class _IrRagAppState extends State<IrRagApp> {
+  static const _languagePrefKey = 'app_language';
+
   ThemeMode _themeMode = ThemeMode.system;
+  AppLanguage _language = AppLanguage.en;
   final ChangelogController _changelog = ChangelogController();
   // The dialog must use a context below MaterialApp, where a Navigator exists.
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
@@ -50,9 +58,24 @@ class _IrRagAppState extends State<IrRagApp> {
     _library = LibraryController(client: widget.controller.client);
     _evaluation = EvaluationController(client: widget.controller.client);
     widget.controller.initialize();
+    _loadLanguage();
     _changelog.addListener(_showChangelogIfNeeded);
     _changelog.initialize();
     _showChangelogIfNeeded(); // No-op until the controller reports changes.
+  }
+
+  Future<void> _loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final code = prefs.getString(_languagePrefKey);
+    if (!mounted) return;
+    setState(() => _language = AppLanguageX.fromCode(code));
+  }
+
+  Future<void> _setLanguage(AppLanguage language) async {
+    if (language == _language) return;
+    setState(() => _language = language);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_languagePrefKey, language.code);
   }
 
   @override
@@ -83,7 +106,7 @@ class _IrRagAppState extends State<IrRagApp> {
       showDialog<void>(
         context: navigatorContext,
         builder: (dialogContext) => AlertDialog(
-          title: const Text("What's new"),
+          title: Text(AppStrings.whatsNew(dialogContext)),
           content: SizedBox(
             width: double.maxFinite,
             child: SingleChildScrollView(
@@ -106,7 +129,7 @@ class _IrRagAppState extends State<IrRagApp> {
                 _changelog.dismiss();
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text('Got it'),
+              child: Text(AppStrings.gotIt(dialogContext)),
             ),
           ],
         ),
@@ -119,7 +142,14 @@ class _IrRagAppState extends State<IrRagApp> {
     return MaterialApp(
       navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
-      title: 'IR RAG Assistant',
+      onGenerateTitle: (context) => AppStrings.appTitle(context),
+      locale: _language.locale,
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: _themeMode,
@@ -134,6 +164,8 @@ class _IrRagAppState extends State<IrRagApp> {
                 : ThemeMode.dark;
           });
         },
+        language: _language,
+        onLanguageChanged: _setLanguage,
       ),
     );
   }

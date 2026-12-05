@@ -32,7 +32,8 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
 
     await Clipboard.setData(
       ClipboardData(
-        text: '${widget.details.exceptionAsString()}\n\n${widget.details.stack}',
+        text:
+            '${widget.details.exceptionAsString()}\n\n${widget.details.stack}',
       ),
     );
 
@@ -63,7 +64,8 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
               onLongPress: _copy,
               child: LayoutBuilder(
                 builder: (context, c) {
-                  final bool full = c.maxHeight.isFinite &&
+                  final bool full =
+                      c.maxHeight.isFinite &&
                       c.maxHeight >= 320 &&
                       c.maxWidth.isFinite &&
                       c.maxWidth >= 300;
@@ -77,7 +79,10 @@ class _FriendlyErrorViewState extends State<FriendlyErrorView> {
                     ),
                     child: full
                         ? _FullView(details: widget.details, copied: _copied)
-                        : _CompactView(details: widget.details, copied: _copied),
+                        : _CompactView(
+                            details: widget.details,
+                            copied: _copied,
+                          ),
                   );
                 },
               ),
@@ -141,7 +146,9 @@ class _FullView extends StatelessWidget {
                 header,
                 if (kDebugMode) ...[
                   const SizedBox(height: 32),
-                  _DebugText('${details.exceptionAsString()}\n\n${details.stack}'),
+                  _DebugText(
+                    '${details.exceptionAsString()}\n\n${details.stack}',
+                  ),
                 ],
               ],
             ),

@@ -19,64 +19,79 @@ class CourseSectionScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 900;
-        final content = <Widget>[
-          _Header(section: section),
+        final wide = constraints.maxWidth >= 980;
+        final body = <Widget>[
+          _Hero(section: section),
           const SizedBox(height: 16),
-          _InfoCard(
-            icon: Icons.school_outlined,
-            title: 'Concept overview',
-            child: Text(
-              section.overview,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(height: 1.6),
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _InfoCard(
+                    icon: Icons.school_outlined,
+                    title: 'Concept overview',
+                    child: _BodyText(section.overview),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _InfoCard(
+                    icon: Icons.lightbulb_outline_rounded,
+                    title: 'Why it matters in IR / RAG',
+                    child: _BodyText(section.whyItMatters),
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            _InfoCard(
+              icon: Icons.school_outlined,
+              title: 'Concept overview',
+              child: _BodyText(section.overview),
             ),
-          ),
-          const SizedBox(height: 12),
-          _InfoCard(
-            icon: Icons.lightbulb_outline_rounded,
-            title: 'Why it matters in IR / RAG',
-            child: Text(
-              section.whyItMatters,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(height: 1.6),
+            const SizedBox(height: 12),
+            _InfoCard(
+              icon: Icons.lightbulb_outline_rounded,
+              title: 'Why it matters in IR / RAG',
+              child: _BodyText(section.whyItMatters),
             ),
-          ),
+          ],
           const SizedBox(height: 12),
           _InfoCard(
             icon: Icons.account_tree_outlined,
             title: 'Key mechanics & data structures',
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final item in section.mechanics)
+                for (var i = 0; i < section.mechanics.length; i++)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: EdgeInsets.only(
+                      bottom: i == section.mechanics.length - 1 ? 0 : 10,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          width: 22,
-                          height: 22,
+                          width: 24,
+                          height: 24,
                           margin: const EdgeInsets.only(top: 1),
                           decoration: BoxDecoration(
                             color: scheme.primary.withValues(alpha: 0.12),
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(
-                            Icons.check_rounded,
-                            size: 14,
-                            color: scheme.primary,
+                          child: Center(
+                            child: Text(
+                              '',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: scheme.primary,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            item,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(height: 1.55),
-                          ),
-                        ),
+                        Expanded(child: _BodyText(section.mechanics[i])),
                       ],
                     ),
                   ),
@@ -89,19 +104,19 @@ class CourseSectionScreen extends StatelessWidget {
             title: section.exampleTitle,
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.35),
+                  color: scheme.outlineVariant.withValues(alpha: 0.4),
                 ),
               ),
               child: SelectableText(
                 section.example,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontFamily: 'monospace',
-                  height: 1.55,
+                  height: 1.6,
                   color: scheme.onSurface,
                 ),
               ),
@@ -114,22 +129,24 @@ class CourseSectionScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  section.appFlow,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(height: 1.6),
-                ),
-                const SizedBox(height: 14),
-                FilledButton.icon(
-                  onPressed: () => onOpenTab(section.appLink.tabIndex),
-                  icon: Icon(section.appLink.icon, size: 18),
-                  label: Text(section.appLink.label),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  section.appLink.description,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant),
+                _BodyText(section.appFlow),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () => onOpenTab(section.appLink.tabIndex),
+                      icon: Icon(section.appLink.icon, size: 18),
+                      label: Text(section.appLink.label),
+                    ),
+                    Text(
+                      section.appLink.description,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -142,10 +159,10 @@ class CourseSectionScreen extends StatelessWidget {
               .copyWith(top: 16),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 980),
+              constraints: const BoxConstraints(maxWidth: 1040),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: content,
+                children: body,
               ),
             ),
           ),
@@ -155,78 +172,108 @@ class CourseSectionScreen extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.section});
-
+class _Hero extends StatelessWidget {
+  const _Hero({required this.section});
   final CourseSection section;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    scheme.primary.withValues(alpha: 0.18),
-                    scheme.secondary.withValues(alpha: 0.12),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(section.icon, color: scheme.primary, size: 28),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      section.lectureTag,
-                      style: TextStyle(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11.5,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    section.title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    section.subtitle,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primary.withValues(alpha: 0.16),
+            scheme.secondary.withValues(alpha: 0.08),
+            scheme.surfaceContainerLow,
           ],
         ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: scheme.primary,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: scheme.primary.withValues(alpha: 0.25),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Icon(section.icon, color: scheme.onPrimary, size: 28),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _Badge(label: section.lectureTag, color: scheme.primary),
+                    _Badge(
+                      label: 'Course Documentation',
+                      color: scheme.secondary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  section.title,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  section.subtitle,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.label, required this.color});
+  final String label;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(
+        color: color,
+        fontSize: 11.5,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
 }
 
 class _InfoCard extends StatelessWidget {
@@ -235,24 +282,29 @@ class _InfoCard extends StatelessWidget {
     required this.title,
     required this.child,
   });
-
   final IconData icon;
   final String title;
   final Widget child;
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 20, color: scheme.primary),
-                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 18, color: scheme.primary),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     title,
@@ -262,11 +314,24 @@ class _InfoCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             child,
           ],
         ),
       ),
     );
   }
+}
+
+class _BodyText extends StatelessWidget {
+  const _BodyText(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+      height: 1.65,
+      color: Theme.of(context).colorScheme.onSurface,
+    ),
+  );
 }

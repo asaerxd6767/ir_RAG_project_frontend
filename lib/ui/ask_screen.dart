@@ -10,8 +10,6 @@ import 'widgets/health_badge.dart';
 import 'widgets/question_composer.dart';
 import 'widgets/result_panel.dart';
 
-/// Content of the "Ask" tab. The surrounding [Scaffold] lives in MainShell so
-/// the app bar and bottom navigation stay put while switching tabs.
 class AskScreen extends StatefulWidget {
   const AskScreen({
     super.key,
@@ -43,10 +41,7 @@ class _AskScreenState extends State<AskScreen> {
       builder: (_) =>
           QueryPipelineDialog(controller: _pipeline, question: question),
     );
-
-    final askFuture = widget.controller.ask(question);
-    await askFuture;
-
+    await widget.controller.ask(question);
     if (!mounted) return;
     final response = widget.controller.response;
     if (widget.controller.state == AskState.success ||
@@ -74,164 +69,207 @@ class _AskScreenState extends State<AskScreen> {
       ]),
       builder: (context, _) {
         final controller = widget.controller;
+        final scheme = Theme.of(context).colorScheme;
         final suggestions = ExampleQuestions.forLibrary(
           widget.libraryController.library,
         );
         return LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 980;
-            final side = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Hero(compact: !isWide),
-                const SizedBox(height: 18),
-                _HealthRow(controller: controller),
-                const SizedBox(height: 18),
-                QuestionComposer(
-                  onSubmit: _ask,
-                  isLoading: controller.isLoading,
-                  recentQuestions: controller.recentQuestions,
-                  suggestions: suggestions,
-                  pendingQuestion: controller.pendingQuestion,
+            final wide = constraints.maxWidth >= 980;
+            final body = wide
+                ? _wide(context, controller, suggestions)
+                : _narrow(context, controller, suggestions);
+            return Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    scheme.primary.withValues(alpha: 0.04),
+                    scheme.surface,
+                  ],
+                  stops: const [0, 0.3],
                 ),
-                const SizedBox(height: 18),
-                const _HowItWorks(),
-              ],
-            );
-            final results = ResultPanel(
-              controller: controller,
-              onSuggestionTap: _ask,
-              onRetry: controller.refreshHealth,
-            );
-
-            return SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.symmetric(horizontal: isWide ? 32 : 16)
-                  .copyWith(
-                    top: isWide ? 24 : 12,
-                    bottom: BottomPadding.of(context, minimum: 24),
-                  ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1240),
-                child: isWide
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(flex: 2, child: side),
-                          const SizedBox(width: 28),
-                          Expanded(flex: 3, child: results),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [side, const SizedBox(height: 20), results],
-                      ),
               ),
+              child: body,
             );
           },
         );
       },
     );
   }
-}
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.compact});
-
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Ask your course corpus',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.6,
-            fontSize: compact ? 26 : 36,
+  Widget _wide(
+    BuildContext context,
+    AskController controller,
+    List<String> suggestions,
+  ) {
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(
+        24,
+        20,
+        24,
+        BottomPadding.of(context, minimum: 96),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1320),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _hero(context, controller),
+                    const SizedBox(height: 16),
+                    QuestionComposer(
+                      onSubmit: _ask,
+                      isLoading: controller.isLoading,
+                      recentQuestions: controller.recentQuestions,
+                      suggestions: suggestions,
+                      pendingQuestion: controller.pendingQuestion,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                flex: 6,
+                child: ResultPanel(
+                  controller: controller,
+                  onSuggestionTap: _ask,
+                  onRetry: controller.refreshHealth,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          'Retrieval-grounded answers built from the indexed course material. '
-          'Every answer comes with the chunks it used.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-            height: 1.55,
-            fontSize: compact ? 13 : 14,
-          ),
-        ),
-      ],
+      ),
     );
   }
-}
 
-class _HealthRow extends StatelessWidget {
-  const _HealthRow({required this.controller});
-
-  final AskController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 10,
-      runSpacing: 8,
-      children: [
-        HealthBadge(
-          controller: controller,
-          onRefresh: controller.refreshHealth,
-        ),
-        Text(
-          controller.config.baseUrl,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-        ),
-        if (controller.healthError != null)
-          Tooltip(
-            message: controller.healthError!,
-            child: Icon(
-              Icons.info_outline,
-              size: 16,
-              color: Theme.of(context).colorScheme.error,
-            ),
+  Widget _narrow(
+    BuildContext context,
+    AskController controller,
+    List<String> suggestions,
+  ) {
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        BottomPadding.of(context, minimum: 96),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _hero(context, controller),
+              const SizedBox(height: 14),
+              QuestionComposer(
+                onSubmit: _ask,
+                isLoading: controller.isLoading,
+                recentQuestions: controller.recentQuestions,
+                suggestions: suggestions,
+                pendingQuestion: controller.pendingQuestion,
+              ),
+              const SizedBox(height: 20),
+              ResultPanel(
+                controller: controller,
+                onSuggestionTap: _ask,
+                onRetry: controller.refreshHealth,
+              ),
+            ],
           ),
-      ],
+        ),
+      ),
     );
   }
-}
 
-class _HowItWorks extends StatelessWidget {
-  const _HowItWorks();
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _hero(BuildContext context, AskController controller) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        color: scheme.primary.withValues(alpha: 0.05),
-        border: Border.all(color: scheme.primary.withValues(alpha: 0.12)),
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primary.withValues(alpha: 0.14),
+            scheme.secondary.withValues(alpha: 0.08),
+            scheme.surfaceContainerLow,
+          ],
+        ),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.45),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _pill(
+                context,
+                Icons.auto_awesome_rounded,
+                'Grounded RAG',
+                scheme.primary,
+              ),
+              HealthBadge(
+                controller: controller,
+                onRefresh: controller.refreshHealth,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           Text(
-            'How answers are produced',
-            style: Theme.of(context).textTheme.labelLarge
-                ?.copyWith(color: scheme.primary),
+            'Ask your course corpus.\nGet grounded answers.',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+              letterSpacing: -0.6,
+            ),
           ),
           const SizedBox(height: 10),
           Text(
-            'Query preprocessing → TF-IDF retrieval → grounded prompt → local LLM '
-            '→ answer with citations. If nothing relevant is retrieved, the app '
-            'shows a refusal instead of guessing.',
-            style: Theme.of(context).textTheme.bodySmall
+            'Questions are answered from indexed documents only. Every response includes source evidence, or a clear refusal when context is missing.',
+            style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: scheme.onSurfaceVariant, height: 1.6),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pill(BuildContext context, IconData icon, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
