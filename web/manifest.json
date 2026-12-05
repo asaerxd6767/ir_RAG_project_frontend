@@ -1,11 +1,11 @@
 {
-    "name": "IR RAG Assistant",
-    "short_name": "IR RAG",
+    "name": "Egyptian Exchange RAG",
+    "short_name": "EGX RAG",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Responsive Flutter client for the grounded IR-RAG course assistant.",
+    "description": "Grounded RAG assistant for the Egyptian Exchange.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

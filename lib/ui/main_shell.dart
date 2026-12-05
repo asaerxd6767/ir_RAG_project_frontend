@@ -311,7 +311,7 @@ class _DesktopRail extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(12),
               child: Text(
-                'IR/RAG\nCourse',
+                'EGX\nRAG',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,

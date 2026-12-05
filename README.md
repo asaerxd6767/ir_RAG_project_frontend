@@ -1,4 +1,4 @@
-# IR RAG Assistant (Flutter frontend)
+# Egyptian Exchange RAG (Flutter frontend)
 
 A responsive Flutter client for the IR-RAG Python backend. It asks grounded
 questions, manages the documents that can be questioned, shows an evaluation

@@ -30,7 +30,7 @@ class AppStrings {
       _isAr(context) ? ar : en;
 
   static String appTitle(BuildContext context) =>
-      of(context, 'IR RAG Assistant', 'مساعد IR RAG');
+      of(context, 'Egyptian Exchange RAG', 'مساعد RAG للبورصة المصرية');
 
   static String ask(BuildContext context) => of(context, 'Ask', 'اسأل');
   static String corpus(BuildContext context) =>

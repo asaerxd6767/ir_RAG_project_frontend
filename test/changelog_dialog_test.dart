@@ -34,7 +34,7 @@ void main() {
           (call) async {
             if (call.method == 'getAll') {
               return <String, dynamic>{
-                'appName': 'IR RAG Assistant',
+                'appName': 'Egyptian Exchange RAG',
                 'packageName': 'com.example.irrag',
                 'version': '1.3.0',
                 'buildNumber': '5',
