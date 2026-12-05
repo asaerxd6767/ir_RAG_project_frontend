@@ -1,11 +1,11 @@
 {
-    "name": "ir_rag_project",
-    "short_name": "ir_rag_project",
+    "name": "IR RAG Assistant",
+    "short_name": "IR RAG",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Responsive Flutter client for the grounded IR-RAG course assistant.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
