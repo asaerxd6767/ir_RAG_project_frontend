@@ -24,17 +24,17 @@ void main() {
     controller.start();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Live RAG query pipeline'), findsOneWidget);
+    expect(find.text('Query-to-Answer Pipeline'), findsOneWidget);
     expect(find.text('Query received'), findsOneWidget);
     expect(find.text('Vector similarity search'), findsOneWidget);
     expect(find.text('LLM synthesis'), findsOneWidget);
-    expect(find.text('Generating grounded answer…'), findsOneWidget);
+    expect(find.text('Processing…'), findsOneWidget);
 
     controller.markCompleted(sourceCount: 3, topScore: 0.82);
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Answer ready'), findsWidgets);
-    expect(find.text('3 chunks'), findsOneWidget);
-    expect(find.text('View answer'), findsOneWidget);
+    expect(find.text('3 sources'), findsOneWidget);
+    expect(find.text('Show answer'), findsOneWidget);
   });
 }

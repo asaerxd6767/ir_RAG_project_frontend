@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
 import '../../core/course_sections.dart';
 import '../widgets/bottom_padding.dart';
 
@@ -38,7 +39,11 @@ class CourseSectionScreen extends StatelessWidget {
                 Expanded(
                   child: _InfoCard(
                     icon: Icons.lightbulb_outline_rounded,
-                    title: 'Why it matters in IR / RAG',
+                    title: AppStrings.of(
+                      context,
+                      'Why it matters in IR / RAG',
+                      'لماذا يهم في IR / RAG',
+                    ),
                     child: _BodyText(section.whyItMatters),
                   ),
                 ),
@@ -53,14 +58,22 @@ class CourseSectionScreen extends StatelessWidget {
             const SizedBox(height: 12),
             _InfoCard(
               icon: Icons.lightbulb_outline_rounded,
-              title: 'Why it matters in IR / RAG',
+              title: AppStrings.of(
+                context,
+                'Why it matters in IR / RAG',
+                'لماذا يهم في IR / RAG',
+              ),
               child: _BodyText(section.whyItMatters),
             ),
           ],
           const SizedBox(height: 12),
           _InfoCard(
             icon: Icons.account_tree_outlined,
-            title: 'Key mechanics & data structures',
+            title: AppStrings.of(
+              context,
+              'Key mechanics & data structures',
+              'الآليات وبنى البيانات الأساسية',
+            ),
             child: Column(
               children: [
                 for (var i = 0; i < section.mechanics.length; i++)
@@ -125,7 +138,11 @@ class CourseSectionScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _InfoCard(
             icon: Icons.route_rounded,
-            title: 'Connected app flow',
+            title: AppStrings.of(
+              context,
+              'Connected app flow',
+              'التدفق المرتبط داخل التطبيق',
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

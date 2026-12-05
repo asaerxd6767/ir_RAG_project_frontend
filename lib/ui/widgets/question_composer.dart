@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
+
 class QuestionComposer extends StatefulWidget {
   const QuestionComposer({
     super.key,
@@ -99,8 +101,18 @@ class _QuestionComposerState extends State<QuestionComposer> {
                 if (_hasError) setState(() => _hasError = false);
               },
               decoration: InputDecoration(
-                hintText: 'What do you want to know from the indexed corpus?',
-                errorText: _hasError ? 'Please enter a question.' : null,
+                hintText: AppStrings.of(
+                  context,
+                  'What do you want to know from the indexed corpus?',
+                  'ماذا تريد أن تعرف من المستندات المفهرسة؟',
+                ),
+                errorText: _hasError
+                    ? AppStrings.of(
+                        context,
+                        'Please enter a question.',
+                        'يرجى إدخال سؤال.',
+                      )
+                    : null,
               ),
             ),
             const SizedBox(height: 14),
@@ -119,19 +131,30 @@ class _QuestionComposerState extends State<QuestionComposer> {
                       )
                     : const Icon(Icons.send_rounded, size: 18),
                 label: Text(
-                  widget.isLoading ? 'Tracing pipeline…' : 'Ask question',
+                  widget.isLoading
+                      ? AppStrings.of(
+                          context,
+                          'Tracing pipeline…',
+                          'جارٍ تتبع خط المعالجة…',
+                        )
+                      : AppStrings.of(context, 'Ask question', 'اسأل'),
                 ),
               ),
             ),
             if (widget.suggestions.isNotEmpty) ...[
               const SizedBox(height: 16),
-              _chipGroup(context, 'Try an example', widget.suggestions, _fill),
+              _chipGroup(
+                context,
+                AppStrings.of(context, 'Try an example', 'جرّب مثالًا'),
+                widget.suggestions,
+                _fill,
+              ),
             ],
             if (widget.recentQuestions.isNotEmpty) ...[
               const SizedBox(height: 12),
               _chipGroup(
                 context,
-                'Recent',
+                AppStrings.of(context, 'Recent', 'الأخيرة'),
                 widget.recentQuestions,
                 _fill,
                 icon: Icons.history_rounded,

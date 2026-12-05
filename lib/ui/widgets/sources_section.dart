@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/app_language.dart';
 import '../../data/models/ask_response.dart';
 
 class SourcesSection extends StatelessWidget {
@@ -19,7 +20,7 @@ class SourcesSection extends StatelessWidget {
             Icon(Icons.library_books_outlined, size: 20, color: scheme.primary),
             const SizedBox(width: 8),
             Text(
-              'Sources',
+              AppStrings.of(context, 'Sources', 'المصادر'),
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w800),
             ),
@@ -31,7 +32,7 @@ class SourcesSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                '',
+                '${sources.length}',
                 style: TextStyle(
                   color: scheme.primary,
                   fontSize: 12,
@@ -78,7 +79,7 @@ class _SourceCard extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text(
-                      '',
+                      '$index',
                       style: TextStyle(
                         color: scheme.primary,
                         fontWeight: FontWeight.w800,
@@ -136,19 +137,31 @@ class _SourceCard extends StatelessWidget {
                 TextButton.icon(
                   onPressed: () => _open(context, source.url),
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: const Text('Open source'),
+                  label: Text(
+                    AppStrings.of(context, 'Open source', 'فتح المصدر'),
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: source.url));
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Source URL copied')),
+                        SnackBar(
+                          content: Text(
+                            AppStrings.of(
+                              context,
+                              'Source URL copied',
+                              'تم نسخ رابط المصدر',
+                            ),
+                          ),
+                        ),
                       );
                     }
                   },
                   icon: const Icon(Icons.link_rounded, size: 16),
-                  label: const Text('Copy link'),
+                  label: Text(
+                    AppStrings.of(context, 'Copy link', 'نسخ الرابط'),
+                  ),
                 ),
               ],
             ),
@@ -186,7 +199,15 @@ class _SourceCard extends StatelessWidget {
         !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open source link')),
+          SnackBar(
+            content: Text(
+              AppStrings.of(
+                context,
+                'Could not open source link',
+                'تعذر فتح رابط المصدر',
+              ),
+            ),
+          ),
         );
       }
     }
@@ -211,7 +232,7 @@ class _Score extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        '% match',
+        AppStrings.of(context, '$score% match', 'تطابق $score%'),
         style: TextStyle(
           color: color,
           fontSize: 11.5,

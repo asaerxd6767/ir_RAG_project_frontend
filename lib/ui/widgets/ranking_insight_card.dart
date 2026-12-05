@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
+
 /// Teaches the Section 6&7 concept: how an indexed document becomes a ranked
 /// answer source when the user asks a question.
 class RankingInsightCard extends StatefulWidget {
@@ -23,8 +25,12 @@ class _RankingInsightCardState extends State<RankingInsightCard> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final chunksLabel = widget.chunkCount > 0
-        ? '${widget.chunkCount} searchable chunks'
-        : 'searchable chunks';
+        ? AppStrings.of(
+            context,
+            '${widget.chunkCount} searchable chunks',
+            '${widget.chunkCount} أجزاء قابلة للبحث',
+          )
+        : AppStrings.of(context, 'searchable chunks', 'أجزاء قابلة للبحث');
 
     return Container(
       decoration: BoxDecoration(
@@ -51,7 +57,11 @@ class _RankingInsightCardState extends State<RankingInsightCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'How ranking works',
+                          AppStrings.of(
+                            context,
+                            'How ranking works',
+                            'كيف يعمل الترتيب',
+                          ),
                           style: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w700,
@@ -59,7 +69,11 @@ class _RankingInsightCardState extends State<RankingInsightCard> {
                               ),
                         ),
                         Text(
-                          'Section 6&7 · TF-IDF + Cosine',
+                          AppStrings.of(
+                            context,
+                            'Section 6&7 · TF-IDF + Cosine',
+                            'القسم 6 و7 · TF-IDF + Cosine',
+                          ),
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 color: scheme.onSurfaceVariant,
@@ -70,7 +84,9 @@ class _RankingInsightCardState extends State<RankingInsightCard> {
                     ),
                   ),
                   Text(
-                    _expanded ? 'Hide' : 'Learn more',
+                    _expanded
+                        ? AppStrings.of(context, 'Hide', 'إخفاء')
+                        : AppStrings.of(context, 'Learn more', 'اعرف المزيد'),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: scheme.primary,
                       fontWeight: FontWeight.w600,
@@ -102,7 +118,11 @@ class _RankingInsightCardState extends State<RankingInsightCard> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'How “${widget.title}” becomes answerable',
+                    AppStrings.of(
+                      context,
+                      'How “${widget.title}” becomes answerable',
+                      'كيف تصبح “${widget.title}” قابلة للإجابة',
+                    ),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurface,
@@ -112,21 +132,32 @@ class _RankingInsightCardState extends State<RankingInsightCard> {
                   _InsightStep(
                     icon: Icons.view_module_rounded,
                     color: scheme.primary,
-                    title: 'Chunked',
-                    detail:
-                        'This page was split into $chunksLabel so the system can retrieve only the relevant parts.',
+                    title: AppStrings.of(context, 'Chunked', 'تم تقسيمها'),
+                    detail: AppStrings.of(
+                      context,
+                      'This page was split into $chunksLabel so the system can retrieve only the relevant parts.',
+                      'تم تقسيم هذه الصفحة إلى $chunksLabel حتى يسترجع النظام الأجزاء ذات الصلة فقط.',
+                    ),
                   ),
                   _InsightStep(
                     icon: Icons.tune_rounded,
                     color: scheme.secondary,
-                    title: 'Weighted',
-                    detail: 'Each chunk gets TF-IDF weights: rare, meaningful terms matter more than common ones.',
+                    title: AppStrings.of(context, 'Weighted', 'تم ترجيحها'),
+                    detail: AppStrings.of(
+                      context,
+                      'Each chunk gets TF-IDF weights: rare, meaningful terms matter more than common ones.',
+                      'يحصل كل جزء على أوزان TF-IDF: المصطلحات النادرة والمهمة تأثيرها أكبر من الشائعة.',
+                    ),
                   ),
                   _InsightStep(
                     icon: Icons.manage_search_rounded,
                     color: scheme.tertiary,
-                    title: 'Ranked',
-                    detail: 'Your question becomes a TF-IDF vector; cosine similarity picks the closest chunks for the answer.',
+                    title: AppStrings.of(context, 'Ranked', 'تم ترتيبها'),
+                    detail: AppStrings.of(
+                      context,
+                      'Your question becomes a TF-IDF vector; cosine similarity picks the closest chunks for the answer.',
+                      'يتحول سؤالك إلى متجه TF-IDF؛ ثم يختار تشابه جيب التمام أقرب الأجزاء للإجابة.',
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Container(

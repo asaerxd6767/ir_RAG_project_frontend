@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
 import '../../core/example_questions.dart';
 import '../../data/models/library_models.dart';
 import '../../state/library_controller.dart';
@@ -44,36 +45,56 @@ class _Step {
   final Color color;
 }
 
-const List<_Step> _steps = <_Step>[
+List<_Step> _steps(BuildContext context) => <_Step>[
   _Step(
     icon: Icons.hourglass_top_rounded,
-    title: 'Queued',
-    detail: 'Preparing the ingestion job',
-    color: Color(0xFF607D8B),
+    title: AppStrings.of(context, 'Queued', 'في الانتظار'),
+    detail: AppStrings.of(
+      context,
+      'Preparing the ingestion job',
+      'جارٍ تجهيز مهمة الإضافة',
+    ),
+    color: const Color(0xFF607D8B),
   ),
   _Step(
     icon: Icons.public_rounded,
-    title: 'Crawling',
-    detail: 'Fetching the page politely',
-    color: Color(0xFF2979FF),
+    title: AppStrings.of(context, 'Crawling', 'الجلب'),
+    detail: AppStrings.of(
+      context,
+      'Fetching the page politely',
+      'جارٍ جلب الصفحة بشكل منظم',
+    ),
+    color: const Color(0xFF2979FF),
   ),
   _Step(
     icon: Icons.text_snippet_outlined,
-    title: 'Extraction',
-    detail: 'Removing navigation and boilerplate',
-    color: Color(0xFF00897B),
+    title: AppStrings.of(context, 'Extraction', 'الاستخراج'),
+    detail: AppStrings.of(
+      context,
+      'Removing navigation and boilerplate',
+      'إزالة عناصر التنقل والمحتوى المتكرر',
+    ),
+    color: const Color(0xFF00897B),
   ),
   _Step(
     icon: Icons.tune_rounded,
-    title: 'Preprocessing',
-    detail: 'Deduplicating, cleaning and chunking',
-    color: Color(0xFF7B1FA2),
+    title: AppStrings.of(context, 'Preprocessing', 'المعالجة المسبقة'),
+    detail: AppStrings.of(
+      context,
+      'Deduplicating, cleaning and chunking',
+      'إزالة التكرار والتنظيف والتقسيم',
+    ),
+    color: const Color(0xFF7B1FA2),
   ),
   _Step(
     icon: Icons.account_tree_outlined,
-    title: 'Indexing',
-    detail: 'Building the TF-IDF search index',
-    color: Color(0xFFEF6C00),
+    title: AppStrings.of(context, 'Indexing', 'الفهرسة'),
+    detail: AppStrings.of(
+      context,
+      'Building the TF-IDF search index',
+      'بناء فهرس البحث TF-IDF',
+    ),
+    color: const Color(0xFFEF6C00),
   ),
 ];
 
@@ -88,7 +109,7 @@ int _stageIndex(String stage) {
     case 'indexing':
       return 4;
     case 'completed':
-      return _steps.length;
+      return 5;
     default:
       return 0;
   }
@@ -153,6 +174,7 @@ class _IngestionProgressDialogState extends State<IngestionProgressDialog>
 
   @override
   Widget build(BuildContext context) {
+    final steps = _steps(context);
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
@@ -160,7 +182,7 @@ class _IngestionProgressDialogState extends State<IngestionProgressDialog>
         final done = job?.isDone ?? false;
         final failed = job?.isFailed ?? false;
         final current = done
-            ? _steps.length
+            ? steps.length
             : _stageIndex(job?.stage ?? 'queued');
         final scheme = Theme.of(context).colorScheme;
         final examples = ExampleQuestions.forText(
@@ -206,9 +228,9 @@ class _IngestionProgressDialogState extends State<IngestionProgressDialog>
                             _FailurePanel(message: job?.message ?? ''),
                             const SizedBox(height: 18),
                           ],
-                          for (var i = 0; i < _steps.length; i++)
+                          for (var i = 0; i < steps.length; i++)
                             _StepTile(
-                              step: _steps[i],
+                              step: steps[i],
                               status: failed && i == current
                                   ? _StageStatus.failed
                                   : i < current
@@ -217,7 +239,7 @@ class _IngestionProgressDialogState extends State<IngestionProgressDialog>
                                   ? _StageStatus.active
                                   : _StageStatus.pending,
                               pulse: _pulse,
-                              isLast: i == _steps.length - 1,
+                              isLast: i == steps.length - 1,
                             ),
                           if (!failed) ...[
                             const SizedBox(height: 6),
@@ -240,7 +262,12 @@ class _IngestionProgressDialogState extends State<IngestionProgressDialog>
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              job?.message ?? 'Starting ingestion…',
+                              job?.message ??
+                                  AppStrings.of(
+                                    context,
+                                    'Starting ingestion…',
+                                    'بدء الإضافة…',
+                                  ),
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: scheme.onSurfaceVariant),
                             ),
@@ -252,7 +279,13 @@ class _IngestionProgressDialogState extends State<IngestionProgressDialog>
                               ? () => Navigator.of(context).pop()
                               : null,
                           child: Text(
-                            done || failed ? 'Done' : 'Preparing document…',
+                            done || failed
+                                ? AppStrings.of(context, 'Done', 'تم')
+                                : AppStrings.of(
+                                    context,
+                                    'Preparing document…',
+                                    'جارٍ تجهيز المستند…',
+                                  ),
                           ),
                         ),
                       ],
@@ -330,10 +363,22 @@ class _Banner extends StatelessWidget {
               children: [
                 Text(
                   done
-                      ? 'Document is ready'
+                      ? AppStrings.of(
+                          context,
+                          'Document is ready',
+                          'المستند جاهز',
+                        )
                       : failed
-                      ? 'Ingestion failed'
-                      : 'Adding to corpus',
+                      ? AppStrings.of(
+                          context,
+                          'Ingestion failed',
+                          'فشلت الإضافة',
+                        )
+                      : AppStrings.of(
+                          context,
+                          'Adding to corpus',
+                          'جارٍ الإضافة إلى المجموعة',
+                        ),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
@@ -504,7 +549,7 @@ class _ReadyPanel extends StatelessWidget {
             Icon(Icons.check_circle_rounded, color: scheme.primary, size: 38),
             const SizedBox(height: 10),
             Text(
-              'Document is ready',
+              AppStrings.of(context, 'Document is ready', 'المستند جاهز'),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: scheme.primary,
                 fontWeight: FontWeight.w800,
@@ -512,7 +557,11 @@ class _ReadyPanel extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '“$title” is indexed and can now be asked about in the Ask tab.',
+              AppStrings.of(
+                context,
+                '“$title” is indexed and can now be asked about in the Ask tab.',
+                'تمت فهرسة “$title” ويمكنك الآن طرح الأسئلة عنه في تبويب اسأل.',
+              ),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: scheme.onSurfaceVariant, height: 1.5),
@@ -521,7 +570,7 @@ class _ReadyPanel extends StatelessWidget {
             RankingInsightCard(title: title, chunkCount: chunkCount),
             const SizedBox(height: 14),
             Text(
-              'Try asking',
+              AppStrings.of(context, 'Try asking', 'جرّب أن تسأل'),
               style: Theme.of(context).textTheme.labelLarge
                   ?.copyWith(color: scheme.primary),
             ),
@@ -569,7 +618,11 @@ class _FailurePanel extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             message.isEmpty
-                ? 'The ingestion job could not be completed.'
+                ? AppStrings.of(
+                    context,
+                    'The ingestion job could not be completed.',
+                    'تعذر إكمال مهمة الإضافة.',
+                  )
                 : message,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium

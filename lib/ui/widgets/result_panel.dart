@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
 import '../../data/models/ask_response.dart';
 import '../../state/ask_controller.dart';
 import '../../theme/app_theme.dart';
@@ -36,7 +37,9 @@ class ResultPanel extends StatelessWidget {
         ),
         AskState.error => _ErrorView(
           key: const ValueKey('error'),
-          message: controller.errorMessage ?? 'Something went wrong.',
+          message:
+              controller.errorMessage ??
+              AppStrings.of(context, 'Something went wrong.', 'حدث خطأ ما.'),
           onRetry: onRetry,
         ),
         AskState.idle => const _IdleView(key: ValueKey('idle')),

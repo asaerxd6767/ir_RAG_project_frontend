@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
 import '../../state/ask_controller.dart';
 
 class HealthBadge extends StatelessWidget {
@@ -18,10 +19,10 @@ class HealthBadge extends StatelessWidget {
     final checking = controller.isCheckingHealth;
     final online = controller.isBackendHealthy;
     final label = checking
-        ? 'Checking…'
+        ? AppStrings.of(context, 'Checking…', 'جارٍ الفحص…')
         : online
-        ? 'Backend online'
-        : 'Backend offline';
+        ? AppStrings.of(context, 'Backend online', 'الخادم متصل')
+        : AppStrings.of(context, 'Backend offline', 'الخادم غير متصل');
     final color = checking
         ? scheme.outline
         : online
@@ -30,7 +31,12 @@ class HealthBadge extends StatelessWidget {
 
     return Tooltip(
       message:
-          controller.healthError ?? 'Tap to re-check the backend connection',
+          controller.healthError ??
+          AppStrings.of(
+            context,
+            'Tap to re-check the backend connection',
+            'اضغط لإعادة فحص الاتصال بالخادم',
+          ),
       child: InkWell(
         onTap: onRefresh,
         borderRadius: BorderRadius.circular(999),

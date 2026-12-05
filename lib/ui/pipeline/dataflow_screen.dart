@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
 import '../../core/pipeline_models.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/bottom_padding.dart';
@@ -18,98 +19,191 @@ class _DataflowScreenState extends State<DataflowScreen> {
       'Python is an easy to learn, powerful programming language. '
       'It has efficient high-level data structures and a simple but effective approach to object-oriented programming!';
 
-  static final List<_StageInfo> _stages = <_StageInfo>[
+  List<_StageInfo> _stages(BuildContext context) => <_StageInfo>[
     _StageInfo(
       step: PipelineStep(
         id: 'source',
-        title: 'Document Source',
-        subtitle: 'Raw corpus input',
+        title: AppStrings.of(context, 'Document Source', 'مصدر المستند'),
+        subtitle: AppStrings.of(
+          context,
+          'Raw corpus input',
+          'إدخال خام من مجموعة المستندات',
+        ),
         icon: Icons.description_outlined,
-        detail: 'Raw documents are collected from URLs/files and extracted as text.',
+        detail: AppStrings.of(
+          context,
+          'Raw documents are collected from URLs/files and extracted as text.',
+          'يتم جمع المستندات الخام من الروابط/الملفات واستخراج نصها.',
+        ),
       ),
-      inputLabel: 'Source',
-      outputLabel: 'Extracted text',
+      inputLabel: AppStrings.of(context, 'Source', 'المصدر'),
+      outputLabel: AppStrings.of(context, 'Extracted text', 'النص المستخرج'),
       input: 'URL: https://docs.python.org/3/tutorial/\nContent-Type: text/html\nStatus: 200 OK',
       output: _sample,
-      counts: ['1 document', '153 chars'],
+      counts: [
+        AppStrings.of(context, '1 document', 'مستند واحد'),
+        AppStrings.of(context, '153 chars', '153 حرفًا'),
+      ],
       color: const Color(0xFF1A73B8),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'chunk',
-        title: 'Chunking',
-        subtitle: 'Split into retrieval units',
+        title: AppStrings.of(context, 'Chunking', 'التقسيم إلى أجزاء'),
+        subtitle: AppStrings.of(
+          context,
+          'Split into retrieval units',
+          'تقسيم النص إلى وحدات للاسترجاع',
+        ),
         icon: Icons.view_module_outlined,
-        detail: 'Large documents are split into overlapping or section-aware chunks for precise retrieval.',
+        detail: AppStrings.of(
+          context,
+          'Large documents are split into overlapping or section-aware chunks for precise retrieval.',
+          'يتم تقسيم المستندات الكبيرة إلى أجزاء متداخلة أو حسب الأقسام لتحسين دقة الاسترجاع.',
+        ),
       ),
-      inputLabel: 'Full text',
-      outputLabel: 'Chunks',
+      inputLabel: AppStrings.of(context, 'Full text', 'النص الكامل'),
+      outputLabel: AppStrings.of(context, 'Chunks', 'الأجزاء'),
       input: _sample,
       output: '[c001] Python is an easy to learn, powerful programming language.\n\n[c002] It has efficient high-level data structures and a simple but effective approach to object-oriented programming!',
-      counts: ['2 chunks', '~20 words/chunk'],
+      counts: [
+        AppStrings.of(context, '2 chunks', 'جزآن'),
+        AppStrings.of(context, '~20 words/chunk', '~20 كلمة/جزء'),
+      ],
       color: const Color(0xFF00897B),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'tokenize',
-        title: 'Tokenization',
-        subtitle: 'Break text into tokens',
+        title: AppStrings.of(context, 'Tokenization', 'التجزئة الرمزية'),
+        subtitle: AppStrings.of(
+          context,
+          'Break text into tokens',
+          'تقسيم النص إلى رموز',
+        ),
         icon: Icons.text_fields_rounded,
-        detail: 'Text is normalized and split into tokens while handling punctuation and case.',
+        detail: AppStrings.of(
+          context,
+          'Text is normalized and split into tokens while handling punctuation and case.',
+          'يتم تطبيع النص وتقسيمه إلى رموز مع معالجة علامات الترقيم وحالة الأحرف.',
+        ),
       ),
-      inputLabel: 'Chunk text',
-      outputLabel: 'Tokens',
+      inputLabel: AppStrings.of(context, 'Chunk text', 'نص الجزء'),
+      outputLabel: AppStrings.of(context, 'Tokens', 'الرموز'),
       input: 'Python is an easy to learn, powerful programming language.',
       output:
           '[python, is, an, easy, to, learn, powerful, programming, language]',
-      counts: ['9 tokens', 'normalized'],
+      counts: [
+        AppStrings.of(context, '9 tokens', '9 رموز'),
+        AppStrings.of(context, 'normalized', 'مُطبَّع'),
+      ],
       color: const Color(0xFF5C6BC0),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'stopwords',
-        title: 'Stop-Word Removal',
-        subtitle: 'Drop low-information words',
+        title: AppStrings.of(
+          context,
+          'Stop-Word Removal',
+          'إزالة كلمات التوقف',
+        ),
+        subtitle: AppStrings.of(
+          context,
+          'Drop low-information words',
+          'حذف الكلمات قليلة الدلالة',
+        ),
         icon: Icons.filter_alt_outlined,
-        detail:
-            'Common function words with little retrieval value are removed.',
+        detail: AppStrings.of(
+          context,
+          'Common function words with little retrieval value are removed.',
+          'تُزال الكلمات الشائعة ذات القيمة المنخفضة في الاسترجاع.',
+        ),
       ),
-      inputLabel: 'Tokens',
-      outputLabel: 'Filtered tokens',
+      inputLabel: AppStrings.of(context, 'Tokens', 'الرموز'),
+      outputLabel: AppStrings.of(
+        context,
+        'Filtered tokens',
+        'الرموز بعد التصفية',
+      ),
       input:
           '[python, is, an, easy, to, learn, powerful, programming, language]',
       output: '[python, easy, learn, powerful, programming, language]',
-      counts: ['6 tokens', '-3 stop words'],
+      counts: [
+        AppStrings.of(context, '6 tokens', '6 رموز'),
+        AppStrings.of(context, '-3 stop words', '-3 كلمات توقف'),
+      ],
       color: const Color(0xFFEF6C00),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'stem',
-        title: 'Stemming / Lemmatization',
-        subtitle: 'Normalize word forms',
+        title: AppStrings.of(
+          context,
+          'Stemming / Lemmatization',
+          'التجذير / الاشتقاق',
+        ),
+        subtitle: AppStrings.of(
+          context,
+          'Normalize word forms',
+          'توحيد صيغ الكلمات',
+        ),
         icon: Icons.auto_fix_high_rounded,
-        detail: 'Word variants are reduced to a shared form so queries match related document terms.',
+        detail: AppStrings.of(
+          context,
+          'Word variants are reduced to a shared form so queries match related document terms.',
+          'تُرجع صيغ الكلمات المختلفة إلى أصل مشترك لتطابق الاستعلامات مصطلحات المستندات.',
+        ),
       ),
-      inputLabel: 'Filtered tokens',
-      outputLabel: 'Normalized terms',
+      inputLabel: AppStrings.of(
+        context,
+        'Filtered tokens',
+        'الرموز بعد التصفية',
+      ),
+      outputLabel: AppStrings.of(
+        context,
+        'Normalized terms',
+        'المصطلحات المطبعة',
+      ),
       input: '[python, easy, learn, powerful, programming, language]',
       output: '[python, easi, learn, power, program, languag]',
-      counts: ['6 stems', 'form-normalized'],
+      counts: [
+        AppStrings.of(context, '6 stems', '6 جذوع'),
+        AppStrings.of(context, 'form-normalized', 'صيغ موحدة'),
+      ],
       color: const Color(0xFF8E24AA),
     ),
     _StageInfo(
       step: PipelineStep(
         id: 'vector',
-        title: 'Embeddings & Vector Store',
-        subtitle: 'Index for similarity search',
+        title: AppStrings.of(
+          context,
+          'Embeddings & Vector Store',
+          'المتجهات ومخزن المتجهات',
+        ),
+        subtitle: AppStrings.of(
+          context,
+          'Index for similarity search',
+          'فهرسة للبحث بالتشابه',
+        ),
         icon: Icons.storage_rounded,
-        detail: 'Terms are weighted as TF-IDF vectors and stored in the index for fast cosine-similarity retrieval.',
+        detail: AppStrings.of(
+          context,
+          'Terms are weighted as TF-IDF vectors and stored in the index for fast cosine-similarity retrieval.',
+          'تُوزَّن المصطلحات كمتجهات TF-IDF وتُخزَّن في الفهرس لاسترجاع سريع بالتشابه الجيبي.',
+        ),
       ),
-      inputLabel: 'Normalized terms',
-      outputLabel: 'Indexed vector',
+      inputLabel: AppStrings.of(
+        context,
+        'Normalized terms',
+        'المصطلحات المطبعة',
+      ),
+      outputLabel: AppStrings.of(context, 'Indexed vector', 'المتجه المفهرس'),
       input: '[python, easi, learn, power, program, languag]',
       output: 'chunk_id: c001\nvector: {python:0.42, learn:0.31, program:0.38, ...}\nnorm: 1.00\nindex: data/index/index.json\nstatus: searchable',
-      counts: ['TF-IDF vector', 'searchable'],
+      counts: [
+        AppStrings.of(context, 'TF-IDF vector', 'متجه TF-IDF'),
+        AppStrings.of(context, 'searchable', 'قابل للبحث'),
+      ],
       color: const Color(0xFF039BE5),
     ),
   ];
@@ -117,10 +211,11 @@ class _DataflowScreenState extends State<DataflowScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final stages = _stages(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 1040;
-        final selected = _stages[_selected];
+        final selected = stages[_selected.clamp(0, stages.length - 1)];
         return SingleChildScrollView(
           padding: EdgeInsets.symmetric(
             horizontal: wide ? 24 : 16,
@@ -133,19 +228,19 @@ class _DataflowScreenState extends State<DataflowScreen> {
                 children: [
                   _header(context, scheme),
                   const SizedBox(height: 18),
-                  _pipelineStrip(context, scheme),
+                  _pipelineStrip(context, scheme, stages),
                   const SizedBox(height: 18),
                   if (wide)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(width: 340, child: _stageList(scheme)),
+                        SizedBox(width: 340, child: _stageList(scheme, stages)),
                         const SizedBox(width: 16),
                         Expanded(child: _StageDetail(stage: selected)),
                       ],
                     )
                   else ...[
-                    _stageList(scheme),
+                    _stageList(scheme, stages),
                     const SizedBox(height: 14),
                     _StageDetail(stage: selected),
                   ],
@@ -193,7 +288,11 @@ class _DataflowScreenState extends State<DataflowScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Document-to-Vector Dataflow',
+                      AppStrings.of(
+                        context,
+                        'Document-to-Vector Dataflow',
+                        'تدفق البيانات من المستند إلى المتجه',
+                      ),
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(
                             fontWeight: FontWeight.w800,
@@ -202,7 +301,11 @@ class _DataflowScreenState extends State<DataflowScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Interactive view of how raw documents become searchable retrieval evidence.',
+                      AppStrings.of(
+                        context,
+                        'Interactive view of how raw documents become searchable retrieval evidence.',
+                        'عرض تفاعلي يوضح كيف تتحول المستندات الخام إلى أدلة قابلة للبحث والاسترجاع.',
+                      ),
                       style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: scheme.onSurfaceVariant),
                     ),
@@ -216,7 +319,11 @@ class _DataflowScreenState extends State<DataflowScreen> {
     );
   }
 
-  Widget _pipelineStrip(BuildContext context, ColorScheme scheme) {
+  Widget _pipelineStrip(
+    BuildContext context,
+    ColorScheme scheme,
+    List<_StageInfo> stages,
+  ) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -224,7 +331,7 @@ class _DataflowScreenState extends State<DataflowScreen> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (var i = 0; i < _stages.length; i++) ...[
+              for (var i = 0; i < stages.length; i++) ...[
                 InkWell(
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => setState(() => _selected = i),
@@ -237,27 +344,27 @@ class _DataflowScreenState extends State<DataflowScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: i == _selected
-                          ? _stages[i].color.withValues(alpha: 0.12)
+                          ? stages[i].color.withValues(alpha: 0.12)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: i == _selected
-                            ? _stages[i].color.withValues(alpha: 0.3)
+                            ? stages[i].color.withValues(alpha: 0.3)
                             : Colors.transparent,
                       ),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          _stages[i].step.icon,
+                          stages[i].step.icon,
                           size: 16,
                           color: i == _selected
-                              ? _stages[i].color
+                              ? stages[i].color
                               : scheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          _stages[i].step.title,
+                          stages[i].step.title,
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: i == _selected
@@ -272,7 +379,7 @@ class _DataflowScreenState extends State<DataflowScreen> {
                     ),
                   ),
                 ),
-                if (i < _stages.length - 1)
+                if (i < stages.length - 1)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Icon(
@@ -289,17 +396,17 @@ class _DataflowScreenState extends State<DataflowScreen> {
     );
   }
 
-  Widget _stageList(ColorScheme scheme) {
+  Widget _stageList(ColorScheme scheme, List<_StageInfo> stages) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           children: [
-            for (var i = 0; i < _stages.length; i++)
+            for (var i = 0; i < stages.length; i++)
               _StageListTile(
-                stage: _stages[i],
+                stage: stages[i],
                 selected: i == _selected,
-                isLast: i == _stages.length - 1,
+                isLast: i == stages.length - 1,
                 onTap: () => setState(() => _selected = i),
               ),
           ],

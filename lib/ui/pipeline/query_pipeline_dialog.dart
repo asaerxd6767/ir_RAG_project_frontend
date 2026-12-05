@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
 import '../../core/pipeline_models.dart';
 import '../../state/query_pipeline_controller.dart';
 import '../../theme/app_theme.dart';
@@ -24,6 +25,107 @@ class QueryPipelineDialog extends StatefulWidget {
 
 class _QueryPipelineDialogState extends State<QueryPipelineDialog> {
   Timer? _ticker;
+
+  List<PipelineStep> _localizedSteps(BuildContext context) => <PipelineStep>[
+    PipelineStep(
+      id: 'query',
+      title: AppStrings.of(context, 'Query received', 'تم استلام السؤال'),
+      subtitle: AppStrings.of(
+        context,
+        'Normalize the user question',
+        'تجهيز سؤال المستخدم',
+      ),
+      icon: Icons.chat_bubble_outline_rounded,
+      detail: AppStrings.of(
+        context,
+        'Cleaning and preparing your question for retrieval.',
+        'تنظيف السؤال وتجهيزه لعملية الاسترجاع.',
+      ),
+    ),
+    PipelineStep(
+      id: 'embed',
+      title: AppStrings.of(
+        context,
+        'Query embedding / terms',
+        'تمثيل السؤال / المصطلحات',
+      ),
+      subtitle: AppStrings.of(
+        context,
+        'Build a searchable representation',
+        'بناء تمثيل قابل للبحث',
+      ),
+      icon: Icons.hub_outlined,
+      detail: AppStrings.of(
+        context,
+        'Turning the question into TF-IDF/query terms.',
+        'تحويل السؤال إلى مصطلحات/أوزان TF-IDF للبحث.',
+      ),
+    ),
+    PipelineStep(
+      id: 'retrieve',
+      title: AppStrings.of(
+        context,
+        'Vector similarity search',
+        'بحث تشابه المتجهات',
+      ),
+      subtitle: AppStrings.of(
+        context,
+        'Find relevant chunks',
+        'إيجاد الأجزاء ذات الصلة',
+      ),
+      icon: Icons.manage_search_rounded,
+      detail: AppStrings.of(
+        context,
+        'Ranking corpus chunks by cosine similarity.',
+        'ترتيب أجزاء المجموعة حسب التشابه الجيبي.',
+      ),
+    ),
+    PipelineStep(
+      id: 'context',
+      title: AppStrings.of(context, 'Context assembly', 'تجميع السياق'),
+      subtitle: AppStrings.of(
+        context,
+        'Select grounded evidence',
+        'اختيار الأدلة الداعمة',
+      ),
+      icon: Icons.inventory_2_outlined,
+      detail: AppStrings.of(
+        context,
+        'Collecting top chunks and source metadata.',
+        'جمع أفضل الأجزاء وبيانات المصادر.',
+      ),
+    ),
+    PipelineStep(
+      id: 'generate',
+      title: AppStrings.of(context, 'LLM synthesis', 'توليد الإجابة بالنموذج'),
+      subtitle: AppStrings.of(
+        context,
+        'Generate grounded answer',
+        'توليد إجابة مدعومة بالسياق',
+      ),
+      icon: Icons.auto_awesome_rounded,
+      detail: AppStrings.of(
+        context,
+        'The local model composes an answer from retrieved context.',
+        'يقوم النموذج المحلي بصياغة الإجابة من السياق المسترجع.',
+      ),
+    ),
+    PipelineStep(
+      id: 'ready',
+      title: AppStrings.of(context, 'Answer ready', 'الإجابة جاهزة'),
+      subtitle: AppStrings.of(
+        context,
+        'Show answer and sources',
+        'عرض الإجابة والمصادر',
+      ),
+      icon: Icons.check_circle_outline_rounded,
+      detail: AppStrings.of(
+        context,
+        'Response is ready with citations.',
+        'الاستجابة جاهزة مع الاستشهادات.',
+      ),
+    ),
+  ];
 
   @override
   void initState() {
@@ -52,206 +154,79 @@ class _QueryPipelineDialogState extends State<QueryPipelineDialog> {
       listenable: widget.controller,
       builder: (context, _) {
         final c = widget.controller;
-        final done = c.completed;
-        final failed = c.failed;
-        final statusColor = failed
-            ? scheme.error
-            : done
-            ? scheme.secondary
-            : scheme.primary;
-        final steps = QueryPipelineController.steps;
-        final displaySteps = <PipelineStep>[
-          for (var i = 0; i < steps.length; i++)
-            PipelineStep(
-              id: steps[i].id,
-              title: steps[i].title,
-              subtitle: steps[i].subtitle,
-              icon: steps[i].icon,
-              detail: steps[i].detail,
-              metric: i == 2 && c.sourceCount != null
-                  ? '${c.sourceCount} chunks'
-                  : i == 2 && c.currentIndex >= 2
-                  ? 'searching'
-                  : i == 5 && c.topScore != null
-                  ? '${(c.topScore! * 100).round()}%'
-                  : null,
-            ),
-        ];
-
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-          child: Dialog(
-            backgroundColor: scheme.surfaceContainerLow,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
-            ),
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 24,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 620),
-              child: SingleChildScrollView(
+        final steps = _localizedSteps(context);
+        final active = c.completed
+            ? steps.last
+            : steps[c.currentIndex.clamp(0, steps.length - 1)];
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 820),
                 padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: scheme.surface.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: scheme.outlineVariant.withValues(alpha: 0.45),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: scheme.shadow.withValues(alpha: 0.12),
+                      blurRadius: 40,
+                      offset: const Offset(0, 16),
+                    ),
+                  ],
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AnimatedContainer(
-                          duration: AppMotion.medium,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: statusColor.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: statusColor.withValues(alpha: 0.2),
-                            ),
-                          ),
-                          child: Icon(
-                            failed
-                                ? Icons.error_outline_rounded
-                                : done
-                                ? Icons.verified_rounded
-                                : Icons.route_rounded,
-                            color: statusColor,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                failed
-                                    ? 'Pipeline interrupted'
-                                    : done
-                                    ? 'Answer ready'
-                                    : 'Live RAG query pipeline',
-                                style: Theme.of(context).textTheme.titleLarge
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.4,
-                                    ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                failed
-                                    ? 'The query could not be completed.'
-                                    : done
-                                    ? 'Retrieved evidence was synthesized into a grounded response.'
-                                    : 'Transparent view from question to grounded answer.',
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                      height: 1.45,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: scheme.surfaceContainerHighest.withValues(
-                              alpha: 0.55,
-                            ),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            _elapsedLabel(c.elapsed),
-                            style: TextStyle(
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
+                    _header(context, scheme, c),
+                    const SizedBox(height: 18),
+                    _question(context, scheme),
+                    const SizedBox(height: 18),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final wide = constraints.maxWidth >= 680;
+                            final visual = _PipelineVisual(active: active);
+                            final stepper = PipelineStepper(
+                              steps: steps,
+                              currentIndex: c.currentIndex,
+                              completed: c.completed,
+                            );
+                            if (wide) {
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: visual),
+                                  const SizedBox(width: 20),
+                                  Expanded(child: stepper),
+                                ],
+                              );
+                            }
+                            return Column(
+                              children: [
+                                visual,
+                                const SizedBox(height: 16),
+                                stepper,
                               ],
-                              color: scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
-                          ),
+                            );
+                          },
                         ),
-                      ],
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHighest.withValues(
-                          alpha: 0.35,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.format_quote_rounded,
-                            size: 18,
-                            color: scheme.primary,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              widget.question,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: done ? 1 : (c.currentIndex + 1) / steps.length,
-                        minHeight: 5,
-                        backgroundColor: statusColor.withValues(alpha: 0.12),
-                        color: statusColor,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    PipelineStepper(
-                      steps: displaySteps,
-                      currentIndex: c.currentIndex,
-                      completed: c.completed,
-                    ),
-                    if (failed && c.error != null) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: scheme.error.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: scheme.error.withValues(alpha: 0.25),
-                          ),
-                        ),
-                        child: Text(
-                          c.error!,
-                          style: TextStyle(color: scheme.error, fontSize: 12),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: done || failed
-                          ? () => Navigator.of(context).pop()
-                          : null,
-                      child: Text(
-                        done
-                            ? 'View answer'
-                            : failed
-                            ? 'Close'
-                            : 'Generating grounded answer…',
-                      ),
-                    ),
+                    _footer(context, scheme, c),
                   ],
                 ),
               ),
@@ -259,6 +234,371 @@ class _QueryPipelineDialogState extends State<QueryPipelineDialog> {
           ),
         );
       },
+    );
+  }
+
+  Widget _header(
+    BuildContext context,
+    ColorScheme scheme,
+    QueryPipelineController c,
+  ) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: scheme.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(Icons.route_rounded, color: scheme.primary),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.of(
+                  context,
+                  'Query-to-Answer Pipeline',
+                  'خط معالجة السؤال إلى الإجابة',
+                ),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              Text(
+                c.completed
+                    ? AppStrings.of(
+                        context,
+                        'Answer ready — grounded in retrieved sources',
+                        'الإجابة جاهزة — مستندة إلى المصادر المسترجعة',
+                      )
+                    : c.failed
+                    ? AppStrings.of(
+                        context,
+                        'Pipeline stopped',
+                        'توقفت المعالجة',
+                      )
+                    : AppStrings.of(
+                        context,
+                        'Processing your question through the RAG pipeline',
+                        'جارٍ معالجة سؤالك عبر خط RAG',
+                      ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+        _StatusPill(controller: c),
+      ],
+    );
+  }
+
+  Widget _question(BuildContext context, ColorScheme scheme) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.psychology_alt_outlined, size: 18, color: scheme.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              widget.question,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _footer(
+    BuildContext context,
+    ColorScheme scheme,
+    QueryPipelineController c,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 14,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _Metric(
+              icon: Icons.timer_outlined,
+              label: AppStrings.of(
+                context,
+                'Elapsed ${_elapsedLabel(c.elapsed)}',
+                'المدة ${_elapsedLabel(c.elapsed)}',
+              ),
+            ),
+            if (c.sourceCount != null)
+              _Metric(
+                icon: Icons.source_outlined,
+                label: AppStrings.of(
+                  context,
+                  '${c.sourceCount} sources',
+                  '${c.sourceCount} مصدر',
+                ),
+              ),
+            if (c.topScore != null)
+              _Metric(
+                icon: Icons.insights_rounded,
+                label: AppStrings.of(
+                  context,
+                  'Top score ${(c.topScore! * 100).toStringAsFixed(0)}%',
+                  'أعلى درجة ${(c.topScore! * 100).toStringAsFixed(0)}%',
+                ),
+              ),
+          ],
+        ),
+        if (c.error != null) ...[
+          const SizedBox(height: 10),
+          Text(c.error!, style: TextStyle(color: scheme.error, fontSize: 12.5)),
+        ],
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (c.failed)
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(AppStrings.of(context, 'Close', 'إغلاق')),
+              )
+            else
+              FilledButton.icon(
+                onPressed: c.completed
+                    ? () => Navigator.of(context).pop()
+                    : null,
+                icon: Icon(
+                  c.completed
+                      ? Icons.visibility_rounded
+                      : Icons.hourglass_top_rounded,
+                  size: 18,
+                ),
+                label: Text(
+                  c.completed
+                      ? AppStrings.of(context, 'Show answer', 'عرض الإجابة')
+                      : AppStrings.of(context, 'Processing…', 'جارٍ المعالجة…'),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.controller});
+  final QueryPipelineController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final (label, color, icon) = controller.completed
+        ? (
+            AppStrings.of(context, 'Ready', 'جاهز'),
+            scheme.secondary,
+            Icons.check_circle_rounded,
+          )
+        : controller.failed
+        ? (
+            AppStrings.of(context, 'Failed', 'فشل'),
+            scheme.error,
+            Icons.error_rounded,
+          )
+        : (
+            AppStrings.of(context, 'Running', 'قيد التشغيل'),
+            scheme.primary,
+            Icons.sync_rounded,
+          );
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: scheme.onSurfaceVariant),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: scheme.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+}
+
+class _PipelineVisual extends StatelessWidget {
+  const _PipelineVisual({required this.active});
+  final PipelineStep active;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primary.withValues(alpha: 0.10),
+            scheme.secondary.withValues(alpha: 0.06),
+            scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 190,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 170,
+                  height: 170,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: scheme.primary.withValues(alpha: 0.12),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scheme.primary.withValues(alpha: 0.06),
+                  ),
+                ),
+                TweenAnimationBuilder<double>(
+                  key: ValueKey(active.id),
+                  tween: Tween(begin: 0.92, end: 1.0),
+                  duration: AppMotion.slow,
+                  curve: AppMotion.ease,
+                  builder: (context, value, child) =>
+                      Transform.scale(scale: value, child: child),
+                  child: Container(
+                    width: 84,
+                    height: 84,
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: scheme.primary.withValues(alpha: 0.28),
+                          blurRadius: 28,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Icon(active.icon, color: scheme.onPrimary, size: 36),
+                  ),
+                ),
+                Positioned(
+                  top: 8,
+                  left: 18,
+                  child: _orbitDot(context, Icons.description_outlined),
+                ),
+                Positioned(
+                  top: 20,
+                  right: 14,
+                  child: _orbitDot(context, Icons.storage_rounded),
+                ),
+                Positioned(
+                  bottom: 20,
+                  left: 10,
+                  child: _orbitDot(context, Icons.manage_search_rounded),
+                ),
+                Positioned(
+                  bottom: 10,
+                  right: 22,
+                  child: _orbitDot(context, Icons.auto_awesome_rounded),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          AnimatedSwitcher(
+            duration: AppMotion.medium,
+            child: Text(
+              active.detail ?? active.subtitle,
+              key: ValueKey(active.id),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant, height: 1.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _orbitDot(BuildContext context, IconData icon) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
+      child: Icon(icon, size: 18, color: scheme.onSurfaceVariant),
     );
   }
 }

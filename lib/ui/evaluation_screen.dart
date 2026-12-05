@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_language.dart';
 import '../data/models/library_models.dart';
 import '../state/evaluation_controller.dart';
 import 'widgets/bottom_padding.dart';
@@ -41,15 +42,27 @@ class EvaluationScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Model evaluation',
+                            AppStrings.of(
+                              context,
+                              'Model evaluation',
+                              'تقييم النموذج',
+                            ),
                             style: Theme.of(context).textTheme.headlineSmall
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             snapshot == null
-                                ? 'Live measurements from your indexed corpus.'
-                                : 'Snapshot generated ${_shortDate(snapshot.generatedAt)}',
+                                ? AppStrings.of(
+                                    context,
+                                    'Live measurements from your indexed corpus.',
+                                    'قياسات مباشرة من مجموعتك المفهرسة.',
+                                  )
+                                : AppStrings.of(
+                                    context,
+                                    'Snapshot generated ${_shortDate(snapshot.generatedAt)}',
+                                    'تم إنشاء اللقطة ${_shortDate(snapshot.generatedAt)}',
+                                  ),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: scheme.onSurfaceVariant),
                           ),
@@ -57,7 +70,11 @@ class EvaluationScreen extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Refresh evaluation',
+                      tooltip: AppStrings.of(
+                        context,
+                        'Refresh evaluation',
+                        'تحديث التقييم',
+                      ),
                       onPressed: controller.load,
                       icon: const Icon(Icons.refresh_rounded),
                     ),
@@ -90,7 +107,13 @@ class EvaluationScreen extends StatelessWidget {
                           FilledButton.icon(
                             onPressed: controller.load,
                             icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('Try again'),
+                            label: Text(
+                              AppStrings.of(
+                                context,
+                                'Try again',
+                                'حاول مرة أخرى',
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -167,39 +190,79 @@ class _Dashboard extends StatelessWidget {
         const SizedBox(height: 12),
         _SectionCard(
           icon: Icons.search_rounded,
-          title: 'Retrieval quality',
-          subtitle: 'Auto-checked by querying the live index with document titles and sections.',
+          title: AppStrings.of(context, 'Retrieval quality', 'جودة الاسترجاع'),
+          subtitle: AppStrings.of(
+            context,
+            'Auto-checked by querying the live index with document titles and sections.',
+            'يتم فحصها تلقائيًا بالاستعلام عن الفهرس المباشر باستخدام عناوين المستندات وأقسامها.',
+          ),
           children: [
             if (!retrieval.hasData)
-              const Padding(
-                padding: EdgeInsets.all(16),
+              Padding(
+                padding: const EdgeInsets.all(16),
                 child: Text(
-                  'No documents to evaluate yet. Add a page in the Corpus tab.',
+                  AppStrings.of(
+                    context,
+                    'No documents to evaluate yet. Add a page in the Corpus tab.',
+                    'لا توجد مستندات للتقييم بعد. أضف صفحة من تبويب المجموعة.',
+                  ),
                 ),
               )
             else ...[
-              _BarMetric(label: 'Hit rate @ 1', value: retrieval.hitAtOne),
-              _BarMetric(label: 'Hit rate @ k', value: retrieval.hitAtK),
-              _BarMetric(label: 'Mean reciprocal rank', value: retrieval.mrr),
-              _BarMetric(label: 'nDCG @ k', value: retrieval.ndcgAtK),
+              _BarMetric(
+                label: AppStrings.of(
+                  context,
+                  'Hit rate @ 1',
+                  'معدل الإصابة @ 1',
+                ),
+                value: retrieval.hitAtOne,
+              ),
+              _BarMetric(
+                label: AppStrings.of(
+                  context,
+                  'Hit rate @ k',
+                  'معدل الإصابة @ k',
+                ),
+                value: retrieval.hitAtK,
+              ),
+              _BarMetric(
+                label: AppStrings.of(
+                  context,
+                  'Mean reciprocal rank',
+                  'متوسط الترتيب التبادلي',
+                ),
+                value: retrieval.mrr,
+              ),
+              _BarMetric(
+                label: AppStrings.of(context, 'nDCG @ k', 'nDCG @ k'),
+                value: retrieval.ndcgAtK,
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
                     child: _Stat(
-                      label: 'Queries',
+                      label: AppStrings.of(context, 'Queries', 'الاستعلامات'),
                       value: '${retrieval.queries}',
                     ),
                   ),
                   Expanded(
                     child: _Stat(
-                      label: 'Mean top score',
+                      label: AppStrings.of(
+                        context,
+                        'Mean top score',
+                        'متوسط أعلى درجة',
+                      ),
                       value: '${(retrieval.meanTopScore * 100).round()}%',
                     ),
                   ),
                   Expanded(
                     child: _Stat(
-                      label: 'Mean search time',
+                      label: AppStrings.of(
+                        context,
+                        'Mean search time',
+                        'متوسط زمن البحث',
+                      ),
                       value: '${retrieval.meanLatencyMs.round()} ms',
                     ),
                   ),
@@ -207,7 +270,7 @@ class _Dashboard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               RankingInsightCard(
-                title: 'your corpus',
+                title: AppStrings.of(context, 'your corpus', 'مجموعتك'),
                 chunkCount: corpus.chunks,
               ),
             ],

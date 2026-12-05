@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/app_language.dart';
 import '../data/models/library_models.dart';
 import '../state/library_controller.dart';
 import 'widgets/bottom_padding.dart';
@@ -51,19 +52,24 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Remove document?'),
+        title: Text(
+          AppStrings.of(context, 'Remove document?', 'إزالة المستند؟'),
+        ),
         content: Text(
-          '“${document.displayTitle}” will be removed from the corpus and the '
-          'search index will be rebuilt. This cannot be undone.',
+          AppStrings.of(
+            context,
+            '“${document.displayTitle}” will be removed from the corpus and the search index will be rebuilt. This cannot be undone.',
+            'سيتم إزالة “${document.displayTitle}” من المجموعة وإعادة بناء فهرس البحث. لا يمكن التراجع عن ذلك.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.of(context, 'Cancel', 'إلغاء')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: Text(AppStrings.of(context, 'Remove', 'إزالة')),
           ),
         ],
       ),
@@ -109,13 +115,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Corpus library',
+                            AppStrings.of(
+                              context,
+                              'Corpus library',
+                              'مكتبة المجموعة',
+                            ),
                             style: Theme.of(context).textTheme.headlineSmall
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Add a page by URL, then ask questions about everything you have indexed.',
+                            AppStrings.of(
+                              context,
+                              'Add a page by URL, then ask questions about everything you have indexed.',
+                              'أضف صفحة عبر الرابط، ثم اسأل عن كل ما قمت بفهرسته.',
+                            ),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: scheme.onSurfaceVariant),
                           ),
@@ -123,7 +137,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Refresh library',
+                      tooltip: AppStrings.of(
+                        context,
+                        'Refresh library',
+                        'تحديث المكتبة',
+                      ),
                       onPressed: controller.load,
                       icon: const Icon(Icons.refresh_rounded),
                     ),
@@ -159,7 +177,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 Row(
                   children: [
                     Text(
-                      'Indexed documents',
+                      AppStrings.of(
+                        context,
+                        'Indexed documents',
+                        'المستندات المفهرسة',
+                      ),
                       style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -210,12 +232,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'No documents yet',
+                            AppStrings.of(
+                              context,
+                              'No documents yet',
+                              'لا توجد مستندات بعد',
+                            ),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Add a tutorial or article URL above to build your searchable corpus.',
+                            AppStrings.of(
+                              context,
+                              'Add a tutorial or article URL above to build your searchable corpus.',
+                              'أضف رابط درس أو مقال أعلاه لبناء مجموعتك القابلة للبحث.',
+                            ),
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: scheme.onSurfaceVariant),
@@ -283,7 +313,7 @@ class _IngestCard extends StatelessWidget {
                 Icon(Icons.add_link_rounded, color: scheme.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  'Add a document',
+                  AppStrings.of(context, 'Add a document', 'إضافة مستند'),
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -291,8 +321,11 @@ class _IngestCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'The backend fetches the page, extracts text, preprocesses and chunks it, '
-              'then rebuilds the TF-IDF index. The document becomes question-ready.',
+              AppStrings.of(
+                context,
+                'The backend fetches the page, extracts text, preprocesses and chunks it, then rebuilds the TF-IDF index. The document becomes question-ready.',
+                'يقوم الخادم بجلب الصفحة واستخراج النص ومعالجته وتقسيمه، ثم يعيد بناء فهرس TF-IDF. يصبح المستند جاهزًا للإجابة عن الأسئلة.',
+              ),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: scheme.onSurfaceVariant, height: 1.5),
             ),
@@ -302,10 +335,10 @@ class _IngestCard extends StatelessWidget {
               keyboardType: TextInputType.url,
               enabled: !isBusy,
               onSubmitted: (_) => onSubmit(),
-              decoration: const InputDecoration(
-                labelText: 'Page URL',
+              decoration: InputDecoration(
+                labelText: AppStrings.of(context, 'Page URL', 'رابط الصفحة'),
                 hintText: 'https://example.com/python-tutorial',
-                prefixIcon: Icon(Icons.link_rounded),
+                prefixIcon: const Icon(Icons.link_rounded),
               ),
             ),
             const SizedBox(height: 14),
@@ -321,7 +354,19 @@ class _IngestCard extends StatelessWidget {
                       ),
                     )
                   : const Icon(Icons.play_arrow_rounded, size: 18),
-              label: Text(isBusy ? 'Adding document…' : 'Add to corpus'),
+              label: Text(
+                isBusy
+                    ? AppStrings.of(
+                        context,
+                        'Adding document…',
+                        'جارٍ إضافة المستند…',
+                      )
+                    : AppStrings.of(
+                        context,
+                        'Add to corpus',
+                        'إضافة إلى المجموعة',
+                      ),
+              ),
             ),
           ],
         ),
@@ -460,21 +505,27 @@ class _DocumentCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Open document',
+                  tooltip: AppStrings.of(
+                    context,
+                    'Open document',
+                    'فتح المستند',
+                  ),
                   icon: const Icon(Icons.open_in_new_rounded, size: 17),
                   visualDensity: VisualDensity.compact,
                   onPressed: onOpen,
                 ),
                 IconButton(
-                  tooltip: 'Copy URL',
+                  tooltip: AppStrings.of(context, 'Copy URL', 'نسخ الرابط'),
                   icon: const Icon(Icons.link_rounded, size: 17),
                   visualDensity: VisualDensity.compact,
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: document.url));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('URL copied'),
-                        duration: Duration(seconds: 2),
+                      SnackBar(
+                        content: Text(
+                          AppStrings.of(context, 'URL copied', 'تم نسخ الرابط'),
+                        ),
+                        duration: const Duration(seconds: 2),
                       ),
                     );
                   },
@@ -486,8 +537,14 @@ class _DocumentCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 6,
               children: [
-                _Chip(Icons.grid_view_rounded, '${document.chunkCount} chunks'),
-                _Chip(Icons.text_fields_rounded, '${document.wordCount} words'),
+                _Chip(
+                  Icons.grid_view_rounded,
+                  '${document.chunkCount} ${AppStrings.of(context, 'chunks', 'أجزاء')}',
+                ),
+                _Chip(
+                  Icons.text_fields_rounded,
+                  '${document.wordCount} ${AppStrings.of(context, 'words', 'كلمات')}',
+                ),
                 _Chip(Icons.storage_rounded, _sizeLabel(document.sizeBytes)),
               ],
             ),
@@ -526,7 +583,7 @@ class _DocumentCard extends StatelessWidget {
                           color: scheme.error,
                         ),
                         label: Text(
-                          'Remove',
+                          AppStrings.of(context, 'Remove', 'إزالة'),
                           style: TextStyle(color: scheme.error),
                         ),
                       ),

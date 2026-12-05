@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
 import '../../data/models/ask_response.dart';
 
 class AnswerCard extends StatelessWidget {
@@ -10,6 +11,12 @@ class AnswerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final count = response.sources.length;
+    final cited = AppStrings.of(
+      context,
+      '$count source${count == 1 ? '' : 's'} cited',
+      'تم الاستشهاد بـ $count ${count == 1 ? 'مصدر' : 'مصادر'}',
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -36,12 +43,16 @@ class AnswerCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Grounded answer',
+                        AppStrings.of(
+                          context,
+                          'Grounded answer',
+                          'إجابة مدعومة بالمصادر',
+                        ),
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       Text(
-                        ' source cited',
+                        cited,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: scheme.onSurfaceVariant),
                       ),
@@ -49,14 +60,22 @@ class AnswerCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Copy answer',
+                  tooltip: AppStrings.of(context, 'Copy answer', 'نسخ الإجابة'),
                   onPressed: () async {
                     await Clipboard.setData(
                       ClipboardData(text: response.answer),
                     );
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Answer copied')),
+                        SnackBar(
+                          content: Text(
+                            AppStrings.of(
+                              context,
+                              'Answer copied',
+                              'تم نسخ الإجابة',
+                            ),
+                          ),
+                        ),
                       );
                     }
                   },

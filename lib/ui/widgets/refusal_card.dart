@@ -1,18 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart';
+
 class RefusalCard extends StatelessWidget {
   const RefusalCard({super.key, required this.onSuggestionTap});
   final ValueChanged<String> onSuggestionTap;
 
-  static const _suggestions = <String>[
-    'What topics are in the indexed documents?',
-    'Summarize the main concepts in the corpus',
-    'What sources are currently available?',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final suggestions = <String>[
+      AppStrings.of(
+        context,
+        'What topics are in the indexed documents?',
+        'ما الموضوعات الموجودة في المستندات المفهرسة؟',
+      ),
+      AppStrings.of(
+        context,
+        'Summarize the main concepts in the corpus',
+        'لخّص المفاهيم الرئيسية في المجموعة',
+      ),
+      AppStrings.of(
+        context,
+        'What sources are currently available?',
+        'ما المصادر المتاحة حاليًا؟',
+      ),
+    ];
     return Card(
       color: scheme.tertiaryContainer.withValues(alpha: 0.25),
       child: Padding(
@@ -33,7 +46,11 @@ class RefusalCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Not enough grounded evidence',
+                    AppStrings.of(
+                      context,
+                      'Not enough grounded evidence',
+                      'لا توجد أدلة كافية مدعومة بالمصادر',
+                    ),
                     style: Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
@@ -42,7 +59,11 @@ class RefusalCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              "I couldn't find enough relevant context in the indexed documents to answer that confidently. Try rephrasing, or ask about a topic covered by the corpus.",
+              AppStrings.of(
+                context,
+                "I couldn't find enough relevant context in the indexed documents to answer that confidently. Try rephrasing, or ask about a topic covered by the corpus.",
+                'لم أجد سياقًا كافيًا ذا صلة في المستندات المفهرسة للإجابة بثقة. جرّب إعادة صياغة السؤال أو اسأل عن موضوع موجود ضمن المجموعة.',
+              ),
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: scheme.onSurfaceVariant, height: 1.6),
             ),
@@ -51,7 +72,7 @@ class RefusalCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final s in _suggestions)
+                for (final s in suggestions)
                   ActionChip(
                     label: Text(s),
                     onPressed: () => onSuggestionTap(s),

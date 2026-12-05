@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_language.dart';
 import '../core/example_questions.dart';
 import '../state/ask_controller.dart';
 import '../state/library_controller.dart';
@@ -222,7 +223,7 @@ class _AskScreenState extends State<AskScreen> {
               _pill(
                 context,
                 Icons.auto_awesome_rounded,
-                'Grounded RAG',
+                AppStrings.of(context, 'Grounded RAG', 'RAG مدعوم بالمصادر'),
                 scheme.primary,
               ),
               HealthBadge(
@@ -233,7 +234,11 @@ class _AskScreenState extends State<AskScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Ask your course corpus.\nGet grounded answers.',
+            AppStrings.of(
+              context,
+              'Ask your course corpus.\nGet grounded answers.',
+              'اسأل مجموعتك الدراسية.\nواحصل على إجابات مدعومة بالمصادر.',
+            ),
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
               height: 1.2,
@@ -242,7 +247,11 @@ class _AskScreenState extends State<AskScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Questions are answered from indexed documents only. Every response includes source evidence, or a clear refusal when context is missing.',
+            AppStrings.of(
+              context,
+              'Questions are answered from indexed documents only. Every response includes source evidence, or a clear refusal when context is missing.',
+              'تُجاب الأسئلة من المستندات المفهرسة فقط. كل إجابة تتضمن أدلة من المصادر، أو رفضًا واضحًا عند غياب السياق.',
+            ),
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: scheme.onSurfaceVariant, height: 1.6),
           ),
